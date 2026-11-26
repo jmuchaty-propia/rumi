@@ -26,6 +26,7 @@ const config: Config = {
       },
       maxWidth: {
         content: "1024px",
+        wide: "1200px",
       },
     },
   },

@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { Navbar } from "@/components/navbar";
+import { Footer } from "@/components/footer";
+import { AuthProvider } from "@/lib/auth";
 
 export const metadata: Metadata = {
   title: "Rumi — Encuentra tu cuarto ideal en Venezuela",
   description:
-    "Busca habitaciones, publica tu cuarto o crea tu perfil de búsqueda. Contacto directo por WhatsApp.",
+    "Habitaciones para vivir a mediano y largo plazo en Venezuela. Fotos reales, condiciones claras y contacto privado por WhatsApp.",
 };
 
 export default function RootLayout({
@@ -28,8 +30,11 @@ export default function RootLayout({
         ></script>
       </head>
       <body className="antialiased min-h-screen">
-        <Navbar />
-        <main>{children}</main>
+        <AuthProvider>
+          <Navbar />
+          <main className="min-h-[70vh]">{children}</main>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

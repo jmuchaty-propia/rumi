@@ -1,108 +1,206 @@
 "use client";
 
-import { useState } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
+import { FEATURES, FeatureKey, Room, STAY_OPTIONS } from "@/lib/types";
+import { Chips, inputCls } from "./form-bits";
 
-interface FilterBarProps {
-  cities: string[];
-  selectedCity: string;
-  onCityChange: (city: string) => void;
-  priceRange: [number, number];
-  onPriceChange: (range: [number, number]) => void;
-  filters: {
-    has_planta: boolean;
-    has_agua: boolean;
-    has_wifi: boolean;
-    accepts_crypto: boolean;
-    owner_direct: boolean;
-  };
-  onFilterChange: (key: string, value: boolean) => void;
+export interface Filters {
+  city: string;
+  zone: string;
+  priceMin: string;
+  priceMax: string;
+  roomType: "" | "privada" | "compartida";
+  soy: "" | "chico" | "chica";
+  occupation: "" | "estudiante" | "trabajador";
+  smoker: boolean;
+  pets: boolean;
+  stay: string;
+  features: FeatureKey[];
+  ownerDirect: boolean;
 }
 
-export function FilterBar({
-  cities,
-  selectedCity,
-  onCityChange,
-  filters,
-  onFilterChange,
-}: FilterBarProps) {
-  const [showFilters, setShowFilters] = useState(false);
+export const EMPTY_FILTERS: Filters = {
+  city: "",
+  zone: "",
+  priceMin: "",
+  priceMax: "",
+  roomType: "",
+  soy: "",
+  occupation: "",
+  smoker: false,
+  pets: false,
+  stay: "",
+  features: [],
+  ownerDirect: false,
+};
 
-  const activeCount = Object.values(filters).filter(Boolean).length +
-    (selectedCity ? 1 : 0);
+export type Sort = "recientes" | "precio_asc" | "precio_desc" | "mudarse_asc";
+
+export const SORT_LABELS: Record<Sort, string> = {
+  recientes: "Más recientes",
+  precio_asc: "Precio: menor a mayor",
+  precio_desc: "Precio: mayor a menor",
+  mudarse_asc: "Menos dinero para mudarte",
+};
+
+export function countActive(f: Filters) {
+  return (
+    [f.city, f.zone, f.priceMin || f.priceMax, f.roomType, f.soy, f.occupation, f.stay].filter(Boolean).length +
+    [f.smoker, f.pets, f.ownerDirect].filter(Boolean).length +
+    f.features.length
+  );
+}
+
+export function matches(r: Room, f: Filters) {
+  if (f.city && r.location_city !== f.city) return false;
+  if (f.zone) {
+    const q = f.zone.toLowerCase();
+    if (!r.location_zone.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q)) return false;
+  }
+  if (f.priceMin && r.price < Number(f.priceMin)) return false;
+  if (f.priceMax && r.price > Number(f.priceMax)) return false;
+  if (f.roomType && r.room_type !== f.roomType) return false;
+  if (f.soy === "chico" && r.gender_pref === "solo_mujeres") return false;
+  if (f.soy === "chica" && r.gender_pref === "solo_hombres") return false;
+  if (f.occupation && r.allowed_occupations.length > 0 && !r.allowed_occupations.includes(f.occupation))
+    return false;
+  if (f.smoker && !r.smoking_allowed) return false;
+  if (f.pets && !r.pets_allowed) return false;
+  if (f.stay && r.min_stay_months && r.min_stay_months > Number(f.stay)) return false;
+  if (f.ownerDirect && !r.owner_direct) return false;
+  for (const k of f.features) if (!r[k]) return false;
+  return true;
+}
+
+function Toggle({ label, on, onChange }: { label: string; on: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <label className="flex items-center gap-2 text-sm text-ink/80 py-1 cursor-pointer">
+      <input type="checkbox" checked={on} onChange={(e) => onChange(e.target.checked)} className="w-4 h-4 accent-primary" />
+      {label}
+    </label>
+  );
+}
+
+function Group({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="py-4 border-b border-gray-100 last:border-0">
+      <p className="text-sm font-semibold text-ink mb-2">{title}</p>
+      {children}
+    </div>
+  );
+}
+
+/** Panel de filtros (columna en escritorio, hoja completa en móvil) */
+export function FilterPanel({
+  value,
+  onChange,
+  cities,
+}: {
+  value: Filters;
+  onChange: (f: Filters) => void;
+  cities: string[];
+}) {
+  const set = <K extends keyof Filters>(k: K, v: Filters[K]) => onChange({ ...value, [k]: v });
+  const toggleOne = <K extends "roomType" | "soy" | "occupation" | "stay">(k: K, v: Filters[K]) =>
+    set(k, (value[k] === v ? "" : v) as Filters[K]);
 
   return (
-    <div className="space-y-3">
-      {/* City pills + filter toggle */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-hide">
-        <button
-          onClick={() => onCityChange("")}
-          className={`shrink-0 text-sm px-3 py-1.5 rounded-lg transition-colors ${
-            !selectedCity
-              ? "bg-primary text-white"
-              : "bg-gray-100 text-ink/60 hover:bg-gray-200"
-          }`}
-        >
-          Todas
-        </button>
-        {cities.map((city) => (
-          <button
-            key={city}
-            onClick={() => onCityChange(city === selectedCity ? "" : city)}
-            className={`shrink-0 text-sm px-3 py-1.5 rounded-lg transition-colors ${
-              city === selectedCity
-                ? "bg-primary text-white"
-                : "bg-gray-100 text-ink/60 hover:bg-gray-200"
-            }`}
-          >
-            {city}
-          </button>
-        ))}
-
-        <button
-          onClick={() => setShowFilters(!showFilters)}
-          className={`shrink-0 ml-auto inline-flex items-center gap-1.5 text-sm px-3 py-1.5 rounded-lg transition-colors ${
-            activeCount > 0
-              ? "bg-primary/10 text-primary"
-              : "bg-gray-100 text-ink/60 hover:bg-gray-200"
-          }`}
-        >
-          {showFilters ? <X size={14} /> : <SlidersHorizontal size={14} />}
-          Filtros
-          {activeCount > 0 && (
-            <span className="w-5 h-5 rounded-full bg-primary text-white text-xs flex items-center justify-center">
-              {activeCount}
-            </span>
-          )}
-        </button>
-      </div>
-
-      {/* Expanded filters */}
-      {showFilters && (
-        <div className="flex flex-wrap gap-2 p-3 bg-white rounded-lg border border-gray-100">
-          {[
-            { key: "has_planta", label: "Planta eléctrica" },
-            { key: "has_agua", label: "Agua 24h" },
-            { key: "has_wifi", label: "WiFi" },
-            { key: "accepts_crypto", label: "Acepta crypto" },
-            { key: "owner_direct", label: "Dueño directo" },
-          ].map(({ key, label }) => (
-            <button
-              key={key}
-              onClick={() =>
-                onFilterChange(key, !filters[key as keyof typeof filters])
-              }
-              className={`text-sm px-3 py-1.5 rounded-lg border transition-colors ${
-                filters[key as keyof typeof filters]
-                  ? "bg-primary/10 border-primary/30 text-primary"
-                  : "border-gray-200 text-ink/60 hover:border-gray-300"
-              }`}
-            >
-              {label}
-            </button>
+    <div>
+      <Group title="Ubicación">
+        <select value={value.city} onChange={(e) => set("city", e.target.value)} className={inputCls}>
+          <option value="">Todas las ciudades</option>
+          {cities.map((c) => (
+            <option key={c}>{c}</option>
           ))}
+        </select>
+        <input
+          value={value.zone}
+          onChange={(e) => set("zone", e.target.value)}
+          placeholder="Zona o urbanización (ej. Chacao)"
+          className={inputCls + " mt-2"}
+        />
+      </Group>
+
+      <Group title="Precio por mes (USD)">
+        <div className="grid grid-cols-2 gap-2">
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            placeholder="Mín."
+            value={value.priceMin}
+            onChange={(e) => set("priceMin", e.target.value)}
+            className={inputCls}
+          />
+          <input
+            type="number"
+            inputMode="numeric"
+            min={0}
+            placeholder="Máx."
+            value={value.priceMax}
+            onChange={(e) => set("priceMax", e.target.value)}
+            className={inputCls}
+          />
         </div>
-      )}
+      </Group>
+
+      <Group title="Tipo de habitación">
+        <Chips
+          options={[
+            ["privada", "Privada"],
+            ["compartida", "Compartida"],
+          ]}
+          value={value.roomType}
+          onChange={(v) => toggleOne("roomType", v)}
+        />
+      </Group>
+
+      <Group title="Tú eres">
+        <Chips
+          options={[
+            ["chico", "Chico"],
+            ["chica", "Chica"],
+          ]}
+          value={value.soy}
+          onChange={(v) => toggleOne("soy", v)}
+        />
+        <div className="mt-2">
+          <Chips
+            options={[
+              ["estudiante", "Estudiante"],
+              ["trabajador", "Trabajo"],
+            ]}
+            value={value.occupation}
+            onChange={(v) => toggleOne("occupation", v)}
+          />
+        </div>
+        <div className="mt-2">
+          <Toggle label="Fumo" on={value.smoker} onChange={(v) => set("smoker", v)} />
+          <Toggle label="Tengo mascota" on={value.pets} onChange={(v) => set("pets", v)} />
+        </div>
+        <p className="text-xs text-muted mt-1">Te mostramos solo las habitaciones donde encajas.</p>
+      </Group>
+
+      <Group title="Me quedo al menos">
+        <Chips
+          options={STAY_OPTIONS.map((o) => [String(o.v), o.label] as [string, string])}
+          value={value.stay}
+          onChange={(v) => toggleOne("stay", v)}
+        />
+      </Group>
+
+      <Group title="Características">
+        {FEATURES.map((f) => (
+          <Toggle
+            key={f.key}
+            label={f.label}
+            on={value.features.includes(f.key)}
+            onChange={(on) =>
+              set("features", on ? [...value.features, f.key] : value.features.filter((k) => k !== f.key))
+            }
+          />
+        ))}
+        <Toggle label="Dueño directo" on={value.ownerDirect} onChange={(v) => set("ownerDirect", v)} />
+      </Group>
     </div>
   );
 }

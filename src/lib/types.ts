@@ -1,3 +1,9 @@
+export type Gender = "masculino" | "femenino" | "prefiero_no_decir";
+export type OccupationType = "trabajador" | "estudiante" | "otro";
+export type Schedule = "madrugador" | "nocturno" | "flexible";
+export type Lifestyle = "tranquilo" | "social" | "equilibrado";
+export type GenderPref = "cualquiera" | "solo_mujeres" | "solo_hombres";
+
 export interface Room {
   id: string;
   title: string;
@@ -11,23 +17,28 @@ export interface Room {
   /** true = pin exacto; false = zona aproximada (~500 m) */
   location_exact: boolean;
   room_type: "privada" | "compartida";
-  gender_pref: "cualquiera" | "solo_mujeres" | "solo_hombres";
+  gender_pref: GenderPref;
   available_from: string | null;
   /** Fotos de la habitación */
   photos: string[];
   /** Fotos de la casa / áreas comunes */
   home_photos: string[];
-  // Venezuela-specific filters
+  // Características
+  private_bathroom: boolean;
+  furnished: boolean;
+  has_washer: boolean;
+  has_parking: boolean;
   has_planta: boolean;
   has_agua: boolean;
   has_wifi: boolean;
   has_ac: boolean;
   accepts_crypto: boolean;
   owner_direct: boolean;
-  verified: boolean;
   includes_services: boolean;
+  verified: boolean;
   // Condiciones del dueño
   smoking_allowed: boolean;
+  pets_allowed: boolean;
   /** vacío = cualquiera */
   allowed_occupations: OccupationType[];
   min_stay_months: number | null;
@@ -36,106 +47,106 @@ export interface Room {
   /** Anuncio de ejemplo (no contactable) */
   is_demo: boolean;
   is_active: boolean;
+  /** Revisado por Rumi antes de salir en la búsqueda */
+  approved: boolean;
+  owner_id: string | null;
   created_at: string;
 }
 
-/** Datos privados: solo los ve el dueño en su panel */
-export interface RoomPrivate extends Room {
-  phone: string;
-}
-
-export type Gender = "masculino" | "femenino" | "prefiero_no_decir";
-export type OccupationType = "trabajador" | "estudiante" | "otro";
-
-export interface SeekerProfile {
+/** Perfil de la cuenta. Solo lo ve su dueño y quien recibe su postulación. */
+export interface Profile {
   id: string;
   name: string;
-  /** Inicial del apellido (el apellido completo no es público) */
-  last_initial: string | null;
+  last_name: string;
   age: number | null;
   gender: Gender | null;
-  occupation_type: OccupationType | null;
-  /** Detalle libre: "Estudiante de Derecho (UCV)", "Diseñadora" */
-  occupation: string | null;
-  bio: string;
-  budget_min: number;
-  budget_max: number;
-  currency: "USD" | "VES";
-  preferred_city: string;
-  preferred_zones: string[];
-  move_in_date: string | null;
   avatar_url: string | null;
+  phone: string | null;
+  occupation_type: OccupationType | null;
+  university: string | null;
+  career: string | null;
+  occupation: string | null;
   smoker: boolean | null;
+  has_pets: boolean | null;
+  schedule: Schedule | null;
+  lifestyle: Lifestyle | null;
+  preferred_city: string | null;
+  budget_max: number | null;
+  move_in_date: string | null;
   stay_months: number | null;
-  verified: boolean;
-  is_demo: boolean;
-  is_active: boolean;
-  created_at: string;
-}
-
-export interface SeekerPrivate extends SeekerProfile {
-  last_name: string | null;
-  phone: string;
+  bio: string;
+  created_at?: string;
 }
 
 export type RequestStatus = "pendiente" | "aceptada" | "rechazada";
 
-/** Postulación de alguien que busca a una habitación */
+/** Postulación de una persona a una habitación */
 export interface Application {
   id: string;
   room_id: string;
-  name: string;
-  last_name: string;
-  age: number;
-  gender: Gender | null;
-  occupation_type: OccupationType;
-  occupation: string | null;
-  smoker: boolean;
-  stay_months: number | null;
+  applicant_id: string;
+  message: string;
   move_in_date: string | null;
-  message: string;
-  phone: string;
-  avatar_url: string | null;
   status: RequestStatus;
   created_at: string;
 }
-
-/** Invitación de un dueño a alguien que busca */
-export interface Invitation {
-  id: string;
-  seeker_id: string;
-  name: string;
-  message: string;
-  room_url: string | null;
-  price: number | null;
-  zone: string | null;
-  phone: string;
-  status: RequestStatus;
-  created_at: string;
-}
-
-export type Tab = "habitaciones" | "buscando";
-
-export const OCCUPATION_LABELS: Record<OccupationType, string> = {
-  trabajador: "Trabajador/a",
-  estudiante: "Estudiante",
-  otro: "Otro",
-};
 
 export const GENDER_LABELS: Record<Gender, string> = {
-  masculino: "Masculino",
-  femenino: "Femenino",
+  masculino: "Chico",
+  femenino: "Chica",
   prefiero_no_decir: "Prefiero no decir",
 };
 
-/** "María G." — el apellido completo no se muestra en público */
-export function displayName(s: { name: string; last_initial?: string | null; last_name?: string | null }) {
-  const initial = s.last_initial || s.last_name?.trim().charAt(0);
-  return initial ? `${s.name} ${initial.toUpperCase()}.` : s.name;
-}
+export const OCCUPATION_LABELS: Record<OccupationType, string> = {
+  estudiante: "Estudiante",
+  trabajador: "Trabajo",
+  otro: "Otro",
+};
 
+export const OCCUPATION_PLURAL: Record<OccupationType, string> = {
+  trabajador: "trabajadores",
+  estudiante: "estudiantes",
+  otro: "otros",
+};
+
+export const SCHEDULE_LABELS: Record<Schedule, string> = {
+  madrugador: "Madrugador/a",
+  nocturno: "Nocturno/a",
+  flexible: "Flexible",
+};
+
+export const LIFESTYLE_LABELS: Record<Lifestyle, string> = {
+  tranquilo: "Tranquilo/a, casero/a",
+  equilibrado: "Equilibrado/a",
+  social: "Sociable, recibo visitas",
+};
+
+export const UNIVERSITIES = [
+  "Universidad Central de Venezuela (UCV)",
+  "Universidad Católica Andrés Bello (UCAB)",
+  "Universidad Simón Bolívar (USB)",
+  "Universidad Metropolitana (UNIMET)",
+  "Universidad Santa María (USM)",
+  "Universidad Monteávila (UMA)",
+  "Universidad Alejandro de Humboldt (UNIHUMBOLDT)",
+  "Universidad Nacional Experimental de la Fuerza Armada (UNEFA)",
+  "Universidad Pedagógica Experimental Libertador (UPEL)",
+  "Universidad Nacional Experimental Politécnica (UNEXPO)",
+  "Universidad de Carabobo (UC)",
+  "Universidad Arturo Michelena (UAM)",
+  "Universidad del Zulia (LUZ)",
+  "Universidad Rafael Urdaneta (URU)",
+  "Universidad Dr. Rafael Belloso Chacín (URBE)",
+  "Universidad de Los Andes (ULA)",
+  "Universidad Centroccidental Lisandro Alvarado (UCLA)",
+  "Universidad Fermín Toro (UFT)",
+  "Universidad de Oriente (UDO)",
+  "Universidad Nueva Esparta (UNE)",
+  "Universidad Yacambú (UNY)",
+];
+
+/** Sin estancias de 1 mes: Rumi es para mediano y largo plazo */
 export const STAY_OPTIONS = [
-  { v: 1, label: "1 mes" },
   { v: 3, label: "3 meses" },
   { v: 6, label: "6 meses" },
   { v: 12, label: "1 año o más" },
@@ -144,41 +155,92 @@ export const STAY_OPTIONS = [
 export function stayLabel(m: number | null) {
   if (!m) return "Sin mínimo";
   if (m >= 12) return m === 12 ? "1 año" : `${m} meses`;
-  return m === 1 ? "1 mes" : `${m} meses`;
+  return `${m} meses`;
+}
+
+export function fullName(p: Pick<Profile, "name" | "last_name">) {
+  return `${p.name} ${p.last_name}`.trim();
+}
+
+/** "Estudiante · UCAB · Derecho" */
+export function occupationLine(p: Profile) {
+  if (p.occupation_type === "estudiante")
+    return ["Estudiante", shortUniversity(p.university), p.career].filter(Boolean).join(" · ");
+  if (p.occupation_type === "trabajador")
+    return p.occupation ? `Trabaja: ${p.occupation}` : "Trabaja";
+  return p.occupation || "";
+}
+
+/** "Universidad Católica Andrés Bello (UCAB)" → "UCAB" */
+export function shortUniversity(u: string | null) {
+  if (!u) return "";
+  const m = u.match(/\(([^)]+)\)\s*$/);
+  return m ? m[1] : u;
+}
+
+/** Campos que faltan para poder postularse */
+export function missingProfileFields(p: Profile | null): string[] {
+  if (!p) return ["perfil"];
+  const out: string[] = [];
+  if (!p.name.trim() || !p.last_name.trim()) out.push("nombre y apellido");
+  if (!p.age) out.push("edad");
+  if (!p.gender) out.push("si eres chico o chica");
+  if (!p.phone) out.push("WhatsApp");
+  if (!p.occupation_type) out.push("ocupación");
+  if (p.occupation_type === "estudiante" && !p.university) out.push("universidad");
+  if (p.smoker === null) out.push("si fumas");
+  if (p.has_pets === null) out.push("si tienes mascota");
+  if (!p.stay_months) out.push("tiempo de estancia");
+  return out;
+}
+
+/** 0–100: qué tan completo está el perfil (incluye lo opcional) */
+export function profileCompleteness(p: Profile | null): number {
+  if (!p) return 0;
+  const checks = [
+    p.name && p.last_name,
+    p.age,
+    p.gender,
+    p.phone,
+    p.avatar_url,
+    p.occupation_type,
+    p.occupation_type !== "estudiante" || p.university,
+    p.smoker !== null,
+    p.has_pets !== null,
+    p.schedule,
+    p.lifestyle,
+    p.preferred_city,
+    p.budget_max,
+    p.move_in_date,
+    p.stay_months,
+    p.bio.trim().length >= 30,
+  ];
+  return Math.round((checks.filter(Boolean).length / checks.length) * 100);
 }
 
 /** Qué condiciones del anuncio NO cumple una persona */
 export function conditionMismatches(
-  room: Pick<Room, "smoking_allowed" | "allowed_occupations" | "min_stay_months" | "gender_pref">,
-  p: {
-    smoker?: boolean | null;
-    occupation_type?: OccupationType | null;
-    stay_months?: number | null;
-    gender?: Gender | null;
-  }
+  room: Pick<
+    Room,
+    "smoking_allowed" | "pets_allowed" | "allowed_occupations" | "min_stay_months" | "gender_pref"
+  >,
+  p: Partial<Pick<Profile, "smoker" | "has_pets" | "occupation_type" | "stay_months" | "gender">>
 ): string[] {
   const out: string[] = [];
   if (!room.smoking_allowed && p.smoker) out.push("Solo no fumadores");
+  if (!room.pets_allowed && p.has_pets) out.push("No se aceptan mascotas");
   if (
     room.allowed_occupations.length > 0 &&
     p.occupation_type &&
     !room.allowed_occupations.includes(p.occupation_type)
   )
-    out.push(
-      "Solo " + room.allowed_occupations.map((o) => OCCUPATION_PLURAL[o]).join(" o ")
-    );
+    out.push("Solo " + room.allowed_occupations.map((o) => OCCUPATION_PLURAL[o]).join(" o "));
   if (room.min_stay_months && p.stay_months && p.stay_months < room.min_stay_months)
     out.push(`Estancia mínima ${stayLabel(room.min_stay_months)}`);
-  if (room.gender_pref === "solo_mujeres" && p.gender === "masculino") out.push("Solo mujeres");
-  if (room.gender_pref === "solo_hombres" && p.gender === "femenino") out.push("Solo hombres");
+  if (room.gender_pref === "solo_mujeres" && p.gender === "masculino") out.push("Solo chicas");
+  if (room.gender_pref === "solo_hombres" && p.gender === "femenino") out.push("Solo chicos");
   return out;
 }
-
-export const OCCUPATION_PLURAL: Record<OccupationType, string> = {
-  trabajador: "trabajadores",
-  estudiante: "estudiantes",
-  otro: "otros",
-};
 
 /** Lo que hay que pagar para mudarse: depósito + meses adelantados */
 export function moveInCost(r: Pick<Room, "price" | "deposit_months" | "advance_months">) {
@@ -210,3 +272,19 @@ export const VENEZUELA_CENTER: [number, number] = [8.5, -66.5];
 
 /** Radio (m) del círculo que se muestra cuando la ubicación es aproximada */
 export const APPROX_RADIUS_M = 500;
+
+/** Características de la habitación, en el orden en que se muestran */
+export const FEATURES = [
+  { key: "private_bathroom", label: "Baño privado" },
+  { key: "furnished", label: "Amueblada" },
+  { key: "has_wifi", label: "WiFi" },
+  { key: "has_ac", label: "Aire acondicionado" },
+  { key: "has_washer", label: "Lavadora" },
+  { key: "has_parking", label: "Estacionamiento" },
+  { key: "has_planta", label: "Planta eléctrica" },
+  { key: "has_agua", label: "Agua 24h / tanque" },
+  { key: "includes_services", label: "Servicios incluidos" },
+  { key: "accepts_crypto", label: "Acepta crypto" },
+] as const;
+
+export type FeatureKey = (typeof FEATURES)[number]["key"];

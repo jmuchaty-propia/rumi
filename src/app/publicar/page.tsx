@@ -1,30 +1,17 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Check, Lock } from "lucide-react";
+import { ArrowLeft, Check, Clock } from "lucide-react";
 import Link from "next/link";
 import { createRoom, uploadPhoto } from "@/lib/queries";
-import { CITIES, OccupationType, STAY_OPTIONS, moveInCost } from "@/lib/types";
-import { Chips, PrivateLinkCard } from "@/components/form-bits";
-import { panelUrl, savePanel } from "@/lib/local";
+import { CITIES, FEATURES, GenderPref, OccupationType, STAY_OPTIONS, moveInCost } from "@/lib/types";
+import { Chips, Section } from "@/components/form-bits";
+import { useAuth } from "@/lib/auth";
+import { RequireAuth } from "@/components/require-auth";
 import { PhotoPicker } from "@/components/photo-picker";
 import { LocationPicker, PickedLocation, approximate } from "@/components/location-picker";
 
 const MAX_PHOTOS = 5;
-
-function Section({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
-  return (
-    <section className="space-y-4">
-      <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
-        <span className="w-6 h-6 rounded-full bg-primary text-white text-xs flex items-center justify-center">
-          {n}
-        </span>
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
 
 function Stepper({
   label,
@@ -54,7 +41,16 @@ function Stepper({
 }
 
 export default function PublicarPage() {
-  const [panelLink, setPanelLink] = useState("");
+  return (
+    <RequireAuth>
+      <Publicar />
+    </RequireAuth>
+  );
+}
+
+function Publicar() {
+  const { user } = useAuth();
+  const [published, setPublished] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [progress, setProgress] = useState("");
   const [error, setError] = useState("");
@@ -69,19 +65,23 @@ export default function PublicarPage() {
     location_zone: "",
     room_type: "privada",
     gender_pref: "cualquiera",
-    phone: "",
+    owner_direct: false,
+    private_bathroom: false,
+    furnished: false,
+    has_washer: false,
+    has_parking: false,
     has_planta: false,
     has_agua: false,
     has_wifi: false,
     has_ac: false,
     accepts_crypto: false,
-    owner_direct: false,
     includes_services: false,
   });
   // Condiciones
   const [noSmokers, setNoSmokers] = useState(false);
+  const [petsAllowed, setPetsAllowed] = useState(false);
   const [occupations, setOccupations] = useState<OccupationType[]>([]);
-  const [minStay, setMinStay] = useState("0");
+  const [minStay, setMinStay] = useState("3");
   const [deposit, setDeposit] = useState(1);
   const [advance, setAdvance] = useState(1);
 
@@ -95,6 +95,7 @@ export default function PublicarPage() {
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
+    if (!user) return;
     if (roomPhotos.length === 0) {
       setError("Agrega al menos una foto de la habitación — los anuncios con fotos reciben muchos más mensajes.");
       return;
@@ -123,12 +124,13 @@ export default function PublicarPage() {
         ? { lat: location.lat, lng: location.lng }
         : approximate(location.lat, location.lng);
 
-      const token = await createRoom({
+      await createRoom(
+        {
         ...form,
         price: Number(form.price),
         currency: "USD",
         room_type: form.room_type as "privada" | "compartida",
-        gender_pref: form.gender_pref as "cualquiera" | "solo_mujeres" | "solo_hombres",
+        gender_pref: form.gender_pref as GenderPref,
         available_from: null,
         photos: roomUrls,
         home_photos: homeUrls,
@@ -136,13 +138,16 @@ export default function PublicarPage() {
         longitude: coords.lng,
         location_exact: location.exact,
         smoking_allowed: !noSmokers,
+        pets_allowed: petsAllowed,
         allowed_occupations: occupations,
         min_stay_months: Number(minStay) || null,
         deposit_months: deposit,
         advance_months: advance,
-      });
-      savePanel({ kind: "room", token, title: form.title });
-      setPanelLink(panelUrl({ kind: "room", token }));
+        },
+        user.id
+      );
+      setPublished(true);
+      window.scrollTo(0, 0);
     } catch {
       setError("No se pudo publicar. Revisa tu conexión e intenta de nuevo.");
     } finally {
@@ -151,14 +156,24 @@ export default function PublicarPage() {
     }
   }
 
-  if (panelLink) {
+  if (published) {
     return (
-      <PrivateLinkCard
-        url={panelLink}
-        phone={form.phone}
-        title="¡Habitación publicada!"
-        description="Las personas interesadas se postularán con su perfil. Tú decides a quién escribirle — tu WhatsApp no aparece en el anuncio."
-      />
+      <div className="max-w-md mx-auto px-4 py-16 text-center space-y-4">
+        <div className="w-14 h-14 bg-primary-light rounded-full flex items-center justify-center mx-auto">
+          <Clock size={28} className="text-primary" />
+        </div>
+        <h1 className="text-xl font-bold text-ink">Recibimos tu anuncio</h1>
+        <p className="text-muted text-sm">
+          Lo revisamos antes de publicarlo para evitar estafas. Suele tardar menos de 24 horas. Cuando esté
+          publicado, las personas interesadas se postularán con su perfil y las verás en tu cuenta.
+        </p>
+        <Link
+          href="/cuenta?tab=anuncios"
+          className="inline-block px-5 py-2.5 bg-primary text-white text-sm font-medium rounded-lg"
+        >
+          Ir a mis anuncios
+        </Link>
+      </div>
     );
   }
 
@@ -175,7 +190,7 @@ export default function PublicarPage() {
       <div>
         <h1 className="text-2xl font-bold text-ink">Publicar habitación</h1>
         <p className="text-sm text-muted mt-1">
-          Gratis, en 3 minutos. Los interesados se postulan y tú eliges a quién escribirle.
+          Gratis, en 3 minutos. Los interesados se postulan con su perfil y tú eliges a quién escribirle.
         </p>
       </div>
 
@@ -255,16 +270,11 @@ export default function PublicarPage() {
 
           <div>
             <label className="text-sm font-medium text-ink mb-2 block">
-              Servicios y características
+              Características
             </label>
             <div className="grid grid-cols-2 gap-2">
               {[
-                { key: "has_planta", label: "Planta eléctrica" },
-                { key: "has_agua", label: "Agua 24h" },
-                { key: "has_wifi", label: "WiFi incluido" },
-                { key: "has_ac", label: "Aire acondicionado" },
-                { key: "accepts_crypto", label: "Acepta crypto" },
-                { key: "includes_services", label: "Servicios incluidos" },
+                ...FEATURES,
                 { key: "owner_direct", label: "Soy el dueño" },
               ].map(({ key, label }) => {
                 const on = form[key as keyof typeof form] as boolean;
@@ -343,8 +353,8 @@ export default function PublicarPage() {
             <Chips
               options={[
                 ["cualquiera", "Cualquiera"],
-                ["solo_mujeres", "Solo mujeres"],
-                ["solo_hombres", "Solo hombres"],
+                ["solo_mujeres", "Solo chicas"],
+                ["solo_hombres", "Solo chicos"],
               ]}
               value={form.gender_pref}
               onChange={(v) => update("gender_pref", v)}
@@ -379,14 +389,21 @@ export default function PublicarPage() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-ink">Estancia mínima</label>
+            <label className="text-sm font-medium text-ink">Mascotas</label>
             <Chips
               options={[
-                ["0", "Sin mínimo"],
-                ...STAY_OPTIONS.filter((o) => o.v > 1).map(
-                  (o) => [String(o.v), o.label] as [string, string]
-                ),
+                ["no", "No se aceptan"],
+                ["si", "Se aceptan mascotas"],
               ]}
+              value={petsAllowed ? "si" : "no"}
+              onChange={(v) => setPetsAllowed(v === "si")}
+            />
+          </div>
+
+          <div>
+            <label className="text-sm font-medium text-ink">Estancia mínima</label>
+            <Chips
+              options={STAY_OPTIONS.map((o) => [String(o.v), o.label] as [string, string])}
               value={minStay}
               onChange={setMinStay}
             />
@@ -404,25 +421,6 @@ export default function PublicarPage() {
               </span>
             </p>
           )}
-        </Section>
-
-        {/* 5. Contacto */}
-        <Section n={5} title="Contacto">
-          <div>
-            <label className="text-sm font-medium text-ink">WhatsApp (con código de país)</label>
-            <input
-              type="tel"
-              required
-              placeholder="+584141234567"
-              value={form.phone}
-              onChange={(e) => update("phone", e.target.value)}
-              className={inputCls}
-            />
-            <p className="text-xs text-muted mt-1 inline-flex items-center gap-1">
-              <Lock size={12} />
-              No se muestra en el anuncio. Te llega el link de tu panel aquí.
-            </p>
-          </div>
         </Section>
 
         {error && <p className="text-sm text-red-600">{error}</p>}

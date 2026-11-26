@@ -4,6 +4,16 @@ const nextConfig = {
     NEXT_PUBLIC_SUPABASE_URL: process.env.NEXT_SUPABASE_URL,
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.NEXT_SUPABASE_ANON_KEY,
   },
+  // Rutas de la versión anterior (sin cuentas)
+  async redirects() {
+    return [
+      { source: "/buscando", destination: "/habitaciones", permanent: false },
+      { source: "/busco", destination: "/entrar?modo=registro", permanent: false },
+      { source: "/panel/:path*", destination: "/cuenta?tab=anuncios", permanent: false },
+      { source: "/perfil/:path*", destination: "/cuenta", permanent: false },
+      { source: "/persona/:path*", destination: "/habitaciones", permanent: false },
+    ];
+  },
   images: {
     remotePatterns: [
       {

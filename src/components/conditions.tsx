@@ -1,10 +1,11 @@
-import { CigaretteOff, GraduationCap, Briefcase, CalendarClock, Wallet, Users } from "lucide-react";
+import { CigaretteOff, GraduationCap, Briefcase, CalendarClock, Wallet, Users, PawPrint } from "lucide-react";
 import { OCCUPATION_PLURAL, Room, moveInCost, stayLabel } from "@/lib/types";
 
 /** Lista de condiciones del dueño + lo que cuesta mudarse */
 export function RoomConditions({ room }: { room: Room }) {
   const items: { icon: React.ElementType; text: string }[] = [];
   if (!room.smoking_allowed) items.push({ icon: CigaretteOff, text: "No fumadores" });
+  items.push({ icon: PawPrint, text: room.pets_allowed ? "Se aceptan mascotas" : "Sin mascotas" });
   if (room.allowed_occupations.length > 0) {
     const onlyStudents =
       room.allowed_occupations.length === 1 && room.allowed_occupations[0] === "estudiante";
@@ -16,7 +17,7 @@ export function RoomConditions({ room }: { room: Room }) {
   if (room.gender_pref !== "cualquiera")
     items.push({
       icon: Users,
-      text: room.gender_pref === "solo_mujeres" ? "Solo mujeres" : "Solo hombres",
+      text: room.gender_pref === "solo_mujeres" ? "Solo chicas" : "Solo chicos",
     });
   items.push({
     icon: CalendarClock,
@@ -60,7 +61,10 @@ export function RoomConditions({ room }: { room: Room }) {
 /** Versión compacta para la tarjeta */
 export function ConditionTags({ room }: { room: Room }) {
   const tags: string[] = [];
+  if (room.gender_pref === "solo_mujeres") tags.push("👩 Solo chicas");
+  if (room.gender_pref === "solo_hombres") tags.push("👨 Solo chicos");
   if (!room.smoking_allowed) tags.push("🚭 No fumadores");
+  if (room.pets_allowed) tags.push("🐾 Mascotas");
   if (room.allowed_occupations.length === 1)
     tags.push(room.allowed_occupations[0] === "estudiante" ? "🎓 Estudiantes" : "💼 Trabajadores");
   if (room.min_stay_months) tags.push(`📅 Mín. ${stayLabel(room.min_stay_months)}`);

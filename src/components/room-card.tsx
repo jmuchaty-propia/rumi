@@ -1,5 +1,5 @@
 import { Room } from "@/lib/types";
-import { Zap, Droplets, Wifi, Snowflake, Bitcoin, ShieldCheck, Camera, MapPin } from "lucide-react";
+import { Zap, Wifi, Snowflake, Bath, Sofa, ShieldCheck, Camera, MapPin } from "lucide-react";
 import Link from "next/link";
 import { SafeImg } from "./ui";
 import { ConditionTags } from "./conditions";
@@ -80,11 +80,11 @@ export function RoomCard({ room }: { room: Room }) {
               Dueño directo
             </span>
           )}
-          <ServiceTag icon={Zap} label="Planta" active={room.has_planta} />
-          <ServiceTag icon={Droplets} label="Agua" active={room.has_agua} />
+          <ServiceTag icon={Bath} label="Baño privado" active={room.private_bathroom} />
+          <ServiceTag icon={Sofa} label="Amueblada" active={room.furnished} />
           <ServiceTag icon={Wifi} label="WiFi" active={room.has_wifi} />
           <ServiceTag icon={Snowflake} label="A/C" active={room.has_ac} />
-          <ServiceTag icon={Bitcoin} label="Crypto" active={room.accepts_crypto} />
+          <ServiceTag icon={Zap} label="Planta" active={room.has_planta} />
         </div>
 
         <ConditionTags room={room} />
@@ -97,7 +97,7 @@ export function RoomCard({ room }: { room: Room }) {
             href={`/habitacion/${room.id}`}
             className="px-4 py-2 bg-primary hover:bg-primary-dark text-white text-sm font-medium rounded-lg transition-colors"
           >
-            Ver y postularme
+            Ver habitación
           </Link>
         </div>
       </div>

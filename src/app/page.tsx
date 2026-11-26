@@ -2,123 +2,90 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Camera, MapPin, Search, ShieldCheck, UserCheck, Wallet, MessageCircle } from "lucide-react";
+import { getRooms } from "@/lib/queries";
+import { CITIES, Room } from "@/lib/types";
 import { RoomCard } from "@/components/room-card";
-import { SeekerCard } from "@/components/seeker-card";
-import { FilterBar } from "@/components/filter-bar";
-import { getRooms, getSeekers } from "@/lib/queries";
-import { Room, SeekerProfile, Tab } from "@/lib/types";
-import { Search, Plus, UserPlus, MapPin, Camera, MessageCircle } from "lucide-react";
 import { SafeImg } from "@/components/ui";
-import { RoomMap } from "@/components/room-map";
 
 export default function Home() {
-  const [tab, setTab] = useState<Tab>("habitaciones");
-  const [city, setCity] = useState("");
-  const [search, setSearch] = useState("");
-  const [filters, setFilters] = useState({
-    has_planta: false,
-    has_agua: false,
-    has_wifi: false,
-    accepts_crypto: false,
-    owner_direct: false,
-  });
-
+  const router = useRouter();
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [seekers, setSeekers] = useState<SeekerProfile[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [loadError, setLoadError] = useState(false);
-  const [showMap, setShowMap] = useState(false);
+  const [city, setCity] = useState("");
+  const [zone, setZone] = useState("");
 
   useEffect(() => {
-    // /habitaciones and /buscando redirect here with ?tab=
-    const t = new URLSearchParams(window.location.search).get("tab");
-    if (t === "habitaciones" || t === "buscando") setTab(t);
-
-    Promise.all([getRooms(), getSeekers()])
-      .then(([r, s]) => {
-        setRooms(r);
-        setSeekers(s);
-      })
-      .catch(() => setLoadError(true))
-      .finally(() => setLoading(false));
+    getRooms().then(setRooms).catch(() => setRooms([]));
   }, []);
 
   const heroRooms = rooms.filter((r) => r.photos.length > 0).slice(0, 3);
-  const cities = Array.from(new Set(rooms.map((r) => r.location_city)));
+  const latest = rooms.slice(0, 4);
 
-  const filteredRooms = rooms.filter((room) => {
-    if (city && room.location_city !== city) return false;
-    if (search) {
-      const q = search.toLowerCase();
-      if (
-        !room.title.toLowerCase().includes(q) &&
-        !room.location_zone.toLowerCase().includes(q) &&
-        !room.location_city.toLowerCase().includes(q)
-      )
-        return false;
-    }
-    if (filters.has_planta && !room.has_planta) return false;
-    if (filters.has_agua && !room.has_agua) return false;
-    if (filters.has_wifi && !room.has_wifi) return false;
-    if (filters.accepts_crypto && !room.accepts_crypto) return false;
-    if (filters.owner_direct && !room.owner_direct) return false;
-    return true;
-  });
-
-  const filteredSeekers = seekers.filter((s) => {
-    if (city && s.preferred_city !== city) return false;
-    if (search) {
-      const q = search.toLowerCase();
-      if (
-        !s.name.toLowerCase().includes(q) &&
-        !s.preferred_city.toLowerCase().includes(q) &&
-        !(s.occupation ?? "").toLowerCase().includes(q)
-      )
-        return false;
-    }
-    return true;
-  });
+  function search(e: React.FormEvent) {
+    e.preventDefault();
+    const q = new URLSearchParams();
+    if (city) q.set("ciudad", city);
+    if (zone.trim()) q.set("zona", zone.trim());
+    const qs = q.toString();
+    router.push(`/habitaciones${qs ? `?${qs}` : ""}`);
+  }
 
   return (
-    <div className="max-w-content mx-auto px-4 py-6 space-y-6">
+    <div className="max-w-wide mx-auto px-4 py-6 space-y-14">
       {/* Hero */}
-      <div className="grid gap-6 sm:grid-cols-2 sm:items-center pt-2 sm:py-8">
-        <div className="space-y-4 text-center sm:text-left">
-          <h1 className="text-3xl sm:text-4xl font-extrabold text-ink tracking-tight leading-tight">
-            Alquila una habitación,{" "}
-            <span className="text-primary">no un apartamento entero</span>
+      <section className="grid gap-6 lg:grid-cols-2 lg:items-center pt-2 lg:py-8">
+        <div className="space-y-5">
+          <h1 className="text-3xl sm:text-5xl font-extrabold text-ink tracking-tight leading-tight">
+            Alquila una habitación, <span className="text-primary">no un apartamento entero</span>
           </h1>
           <p className="text-muted text-base sm:text-lg">
-            Habitaciones con fotos reales y condiciones claras. Te postulas con tu
-            perfil y el dueño te escribe por WhatsApp. Sin intermediarios.
+            Habitaciones para vivir de 3 meses en adelante, con fotos reales, condiciones claras y lo que
+            cuesta mudarte desde el primer vistazo.
           </p>
-          <div className="flex gap-2 justify-center sm:justify-start">
-            <Link
-              href="/busco"
-              className="px-4 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg transition-colors"
+
+          <form
+            onSubmit={search}
+            className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm grid gap-2 sm:grid-cols-[10rem_1fr_auto]"
+          >
+            <select
+              value={city}
+              onChange={(e) => setCity(e.target.value)}
+              className="px-3 py-2.5 text-sm rounded-lg bg-rumi-soft text-ink focus:outline-none"
+              aria-label="Ciudad"
             >
-              Busco habitación
+              <option value="">Todas las ciudades</option>
+              {CITIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+            <input
+              value={zone}
+              onChange={(e) => setZone(e.target.value)}
+              placeholder="Zona o urbanización"
+              className="px-3 py-2.5 text-base sm:text-sm rounded-lg focus:outline-none"
+            />
+            <button className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg">
+              <Search size={16} /> Buscar
+            </button>
+          </form>
+
+          <p className="text-sm text-muted">
+            ¿Tienes una habitación libre?{" "}
+            <Link href="/publicar" className="text-primary font-medium hover:underline">
+              Publícala gratis
             </Link>
-            <Link
-              href="/publicar"
-              className="px-4 py-2.5 border border-primary/30 text-primary text-sm font-semibold rounded-lg hover:bg-rumi-soft transition-colors"
-            >
-              Publicar gratis
-            </Link>
-          </div>
+          </p>
         </div>
 
-        {/* Collage con fotos reales de los anuncios */}
-        <div className="grid grid-cols-3 grid-rows-2 gap-2 h-48 sm:h-72">
+        <div className="grid grid-cols-3 grid-rows-2 gap-2 h-56 sm:h-80">
           {[0, 1, 2].map((i) => {
             const r = heroRooms[i];
             return (
               <Link
                 key={i}
-                href={r ? `/habitacion/${r.id}` : "/publicar"}
-                className={`relative overflow-hidden rounded-xl ${
-                  i === 0 ? "col-span-2 row-span-2" : ""
-                }`}
+                href={r ? `/habitacion/${r.id}` : "/habitaciones"}
+                className={`relative overflow-hidden rounded-xl ${i === 0 ? "col-span-2 row-span-2" : ""}`}
               >
                 <SafeImg
                   src={r?.photos[0]}
@@ -134,174 +101,95 @@ export default function Home() {
             );
           })}
         </div>
-      </div>
+      </section>
 
-      {/* Cómo funciona */}
-      <div className="grid grid-cols-3 gap-2 text-center">
+      {/* Qué hace distinto a Rumi */}
+      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
-          { icon: Camera, t: "Fotos reales", d: "De la habitación y la casa" },
-          { icon: MapPin, t: "Zona en el mapa", d: "Sabes dónde queda" },
+          { icon: Wallet, t: "Cuánto cuesta mudarte", d: "Depósito y adelanto en cada anuncio" },
+          { icon: Camera, t: "Fotos reales", d: "De la habitación y de la casa" },
+          { icon: ShieldCheck, t: "Anuncios revisados", d: "Revisamos cada anuncio antes de publicarlo" },
           { icon: MessageCircle, t: "Contacto privado", d: "Tu número no es público" },
         ].map(({ icon: Icon, t, d }) => (
-          <div key={t} className="bg-rumi-soft rounded-xl px-2 py-3">
-            <Icon size={20} className="text-primary mx-auto" />
-            <p className="text-xs sm:text-sm font-semibold text-ink mt-1">{t}</p>
-            <p className="text-[11px] sm:text-xs text-muted">{d}</p>
+          <div key={t} className="bg-rumi-soft rounded-xl p-4">
+            <Icon size={22} className="text-primary" />
+            <p className="text-sm font-semibold text-ink mt-2">{t}</p>
+            <p className="text-xs text-muted">{d}</p>
           </div>
         ))}
-      </div>
+      </section>
 
-      {/* Tabs */}
-      <div className="flex gap-1 bg-rumi-soft p-1 rounded-lg max-w-sm mx-auto">
-        <button
-          onClick={() => setTab("habitaciones")}
-          className={`flex-1 text-sm font-medium py-2 rounded-md transition-colors ${
-            tab === "habitaciones"
-              ? "bg-white text-ink shadow-sm"
-              : "text-ink/50 hover:text-ink/70"
-          }`}
-        >
-          Habitaciones
-        </button>
-        <button
-          onClick={() => setTab("buscando")}
-          className={`flex-1 text-sm font-medium py-2 rounded-md transition-colors ${
-            tab === "buscando"
-              ? "bg-white text-ink shadow-sm"
-              : "text-ink/50 hover:text-ink/70"
-          }`}
-        >
-          Personas buscando
-        </button>
-      </div>
-
-      {/* Search */}
-      <div className="relative max-w-md mx-auto">
-        <Search
-          size={18}
-          className="absolute left-3 top-1/2 -translate-y-1/2 text-muted"
-        />
-        <input
-          type="text"
-          placeholder={
-            tab === "habitaciones"
-              ? "Buscar por zona, ciudad..."
-              : "Buscar por nombre, ciudad..."
-          }
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="w-full pl-10 pr-4 py-2.5 text-sm bg-white border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary/30 focus:border-primary/40 placeholder:text-muted/60"
-        />
-      </div>
-
-      {/* Filters (rooms only) */}
-      {tab === "habitaciones" && (
-        <FilterBar
-          cities={cities}
-          selectedCity={city}
-          onCityChange={setCity}
-          priceRange={[0, 500]}
-          onPriceChange={() => {}}
-          filters={filters}
-          onFilterChange={(key, value) =>
-            setFilters((prev) => ({ ...prev, [key]: value }))
-          }
-        />
+      {/* Últimas habitaciones */}
+      {latest.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-end justify-between">
+            <h2 className="text-xl font-bold text-ink">Habitaciones recientes</h2>
+            <Link href="/habitaciones" className="text-sm text-primary font-medium">
+              Ver todas →
+            </Link>
+          </div>
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {latest.map((r) => (
+              <RoomCard key={r.id} room={r} />
+            ))}
+          </div>
+        </section>
       )}
 
-      {/* Map toggle + Map */}
-      {tab === "habitaciones" && (
-        <div className="space-y-3">
-          <button
-            onClick={() => setShowMap(!showMap)}
-            className="flex items-center gap-2 text-sm text-primary font-medium hover:text-primary-dark transition-colors"
-          >
-            <MapPin size={16} />
-            {showMap ? "Ocultar mapa" : "Ver mapa de habitaciones"}
-          </button>
-          {showMap && <RoomMap rooms={filteredRooms} />}
+      {/* Cómo funciona */}
+      <section id="como-funciona" className="scroll-mt-20 grid gap-6 lg:grid-cols-2">
+        <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-4">
+          <h2 className="text-lg font-bold text-ink">Si buscas habitación</h2>
+          <ol className="space-y-3">
+            {[
+              [UserCheck, "Crea tu cuenta y completa tu perfil", "Chico o chica, estudias o trabajas, si fumas, tus horarios…"],
+              [Search, "Filtra y encuentra tu habitación", "Por zona, precio, baño privado, mascotas y más."],
+              [MessageCircle, "Postúlate con un clic", "El dueño ve tu perfil y te escribe por WhatsApp."],
+            ].map(([Icon, t, d], i) => {
+              const I = Icon as typeof Search;
+              return (
+                <li key={i} className="flex gap-3">
+                  <I size={20} className="text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{t as string}</p>
+                    <p className="text-sm text-muted">{d as string}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+          <Link href="/habitaciones" className="inline-block px-4 py-2.5 bg-primary text-white text-sm font-semibold rounded-lg">
+            Buscar habitación
+          </Link>
         </div>
-      )}
-
-      {/* CTAs */}
-      <div className="flex gap-3 max-w-md mx-auto">
-        {tab === "habitaciones" ? (
+        <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-4">
+          <h2 className="text-lg font-bold text-ink">Si alquilas una habitación</h2>
+          <ol className="space-y-3">
+            {[
+              [Camera, "Publica gratis en 3 minutos", "Fotos, precio, depósito y tus condiciones."],
+              [MapPin, "Tú decides cuánto mostrar", "Ubicación exacta o aproximada. Tu teléfono no se publica."],
+              [UserCheck, "Recibe perfiles completos", "Ves quién cumple tus condiciones y eliges a quién escribir."],
+            ].map(([Icon, t, d], i) => {
+              const I = Icon as typeof Search;
+              return (
+                <li key={i} className="flex gap-3">
+                  <I size={20} className="text-primary shrink-0 mt-0.5" />
+                  <div>
+                    <p className="text-sm font-semibold text-ink">{t as string}</p>
+                    <p className="text-sm text-muted">{d as string}</p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
           <Link
             href="/publicar"
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-accent hover:bg-accent/90 text-white text-sm font-medium rounded-lg transition-colors"
+            className="inline-block px-4 py-2.5 border border-primary/30 text-primary text-sm font-semibold rounded-lg"
           >
-            <Plus size={16} />
-            Publicar cuarto
+            Publicar habitación
           </Link>
-        ) : (
-          <Link
-            href="/busco"
-            className="flex-1 flex items-center justify-center gap-2 py-2.5 bg-accent hover:bg-accent/90 text-white text-sm font-medium rounded-lg transition-colors"
-          >
-            <UserPlus size={16} />
-            Crear mi perfil
-          </Link>
-        )}
-      </div>
-
-      {/* Results */}
-      {loading ? (
-        <p className="text-center text-sm text-muted py-12">Cargando...</p>
-      ) : loadError ? (
-        <p className="text-center text-sm text-ink/60 py-12">
-          No pudimos cargar los anuncios. Intenta de nuevo en un momento.
-        </p>
-      ) : tab === "habitaciones" ? (
-        <div className="space-y-4">
-          <p className="text-sm text-muted">
-            {filteredRooms.length} habitacion{filteredRooms.length !== 1 && "es"}{" "}
-            disponible{filteredRooms.length !== 1 && "s"}
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {filteredRooms.map((room) => (
-              <RoomCard key={room.id} room={room} />
-            ))}
-          </div>
-          {filteredRooms.length === 0 && (
-            <div className="text-center py-12 space-y-2">
-              <p className="text-ink/60">
-                No hay habitaciones con esos filtros todavía.
-              </p>
-              <Link
-                href="/publicar"
-                className="text-primary font-medium text-sm hover:underline"
-              >
-                Sé el primero en publicar en esta zona
-              </Link>
-            </div>
-          )}
         </div>
-      ) : (
-        <div className="space-y-4">
-          <p className="text-sm text-muted">
-            {filteredSeekers.length} persona{filteredSeekers.length !== 1 && "s"}{" "}
-            buscando
-          </p>
-          <div className="grid gap-4 sm:grid-cols-2">
-            {filteredSeekers.map((seeker) => (
-              <SeekerCard key={seeker.id} seeker={seeker} />
-            ))}
-          </div>
-          {filteredSeekers.length === 0 && (
-            <div className="text-center py-12 space-y-2">
-              <p className="text-ink/60">
-                Nadie buscando en esta ciudad todavía.
-              </p>
-              <Link
-                href="/busco"
-                className="text-primary font-medium text-sm hover:underline"
-              >
-                Crea tu perfil de búsqueda
-              </Link>
-            </div>
-          )}
-        </div>
-      )}
+      </section>
     </div>
   );
 }

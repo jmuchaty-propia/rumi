@@ -1,15 +1,17 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Camera, Check, Copy, User } from "lucide-react";
-import Link from "next/link";
+import { Camera, User } from "lucide-react";
 import {
+  CITIES,
   GENDER_LABELS,
+  LIFESTYLE_LABELS,
   OCCUPATION_LABELS,
+  Profile,
+  SCHEDULE_LABELS,
   STAY_OPTIONS,
+  UNIVERSITIES,
 } from "@/lib/types";
-import { MyProfile } from "@/lib/local";
-import { WhatsAppIcon } from "./ui";
 
 export const inputCls =
   "w-full border border-gray-200 rounded-lg px-3 py-2.5 text-base sm:text-sm bg-white text-ink placeholder-muted/60 " +
@@ -21,7 +23,7 @@ export function Chips<T extends string>({
   onChange,
 }: {
   options: Record<T, string> | [T, string][];
-  value: T | "" | T[];
+  value: T | "" | T[] | null;
   onChange: (v: T) => void;
 }) {
   const entries = Array.isArray(options) ? options : (Object.entries(options) as [T, string][]);
@@ -46,6 +48,44 @@ export function Chips<T extends string>({
   );
 }
 
+export function Field({
+  label,
+  hint,
+  optional,
+  children,
+}: {
+  label: string;
+  hint?: string;
+  optional?: boolean;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="text-sm font-medium text-ink">
+        {label} {optional && <span className="text-muted font-normal">(opcional)</span>}
+      </label>
+      {children}
+      {hint && <p className="text-xs text-muted mt-1">{hint}</p>}
+    </div>
+  );
+}
+
+export function Section({ n, title, children }: { n?: number; title: string; children: React.ReactNode }) {
+  return (
+    <section className="space-y-4">
+      <h2 className="flex items-center gap-2 text-base font-semibold text-ink">
+        {n !== undefined && (
+          <span className="w-6 h-6 rounded-full bg-primary text-white text-xs flex items-center justify-center">
+            {n}
+          </span>
+        )}
+        {title}
+      </h2>
+      {children}
+    </section>
+  );
+}
+
 export function AvatarPicker({
   file,
   existingUrl,
@@ -56,9 +96,12 @@ export function AvatarPicker({
   onChange: (f: File | null) => void;
 }) {
   const preview = useMemo(() => (file ? URL.createObjectURL(file) : null), [file]);
-  useEffect(() => () => {
-    if (preview) URL.revokeObjectURL(preview);
-  }, [preview]);
+  useEffect(
+    () => () => {
+      if (preview) URL.revokeObjectURL(preview);
+    },
+    [preview]
+  );
   const src = preview || existingUrl;
   return (
     <div className="flex items-center gap-4">
@@ -81,230 +124,215 @@ export function AvatarPicker({
       </label>
       <div>
         <p className="text-sm font-medium text-ink">Foto de perfil</p>
-        <p className="text-xs text-muted">
-          Los perfiles con foto reciben más respuestas. Que se vea tu cara.
-        </p>
+        <p className="text-xs text-muted">Los perfiles con foto reciben más respuestas. Que se vea tu cara.</p>
       </div>
     </div>
   );
 }
 
-export type ProfileState = Pick<
-  MyProfile,
-  "name" | "last_name" | "age" | "gender" | "occupation_type" | "occupation" | "smoker" | "stay_months" | "phone"
->;
+const yesNo = (v: boolean | null) => (v === null ? "" : v ? "si" : "no");
 
-export const emptyProfile: ProfileState = {
-  name: "",
-  last_name: "",
-  age: "",
-  gender: "",
-  occupation_type: "",
-  occupation: "",
-  smoker: "",
-  stay_months: "",
-  phone: "",
-};
+/** Formulario completo del perfil de quien busca */
+export function ProfileFields({ value, onChange }: { value: Profile; onChange: (p: Profile) => void }) {
+  const set = <K extends keyof Profile>(k: K, v: Profile[K]) => onChange({ ...value, [k]: v });
+  const uniInList = !value.university || UNIVERSITIES.includes(value.university);
+  const [otherUni, setOtherUni] = useState(!uniInList);
 
-/** Campos del perfil de quien busca (se usan en "Busco" y en "Postularme") */
-export function ProfileFields({
-  value,
-  onChange,
-  showPhone = true,
-}: {
-  value: ProfileState;
-  onChange: (v: ProfileState) => void;
-  showPhone?: boolean;
-}) {
-  const set = (k: keyof ProfileState, v: string) => onChange({ ...value, [k]: v });
   return (
-    <>
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="text-sm font-medium text-ink">Nombre</label>
-          <input
-            type="text"
-            required
-            autoComplete="given-name"
-            placeholder="María"
-            value={value.name}
-            onChange={(e) => set("name", e.target.value)}
-            className={inputCls}
-          />
+    <div className="space-y-8">
+      <Section title="Sobre ti">
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Nombre">
+            <input
+              required
+              autoComplete="given-name"
+              value={value.name}
+              onChange={(e) => set("name", e.target.value)}
+              className={inputCls}
+              placeholder="María"
+            />
+          </Field>
+          <Field label="Apellido">
+            <input
+              required
+              autoComplete="family-name"
+              value={value.last_name}
+              onChange={(e) => set("last_name", e.target.value)}
+              className={inputCls}
+              placeholder="González"
+            />
+          </Field>
         </div>
-        <div>
-          <label className="text-sm font-medium text-ink">Apellido</label>
+        <Field label="Edad">
           <input
-            type="text"
-            required
-            autoComplete="family-name"
-            placeholder="González"
-            value={value.last_name}
-            onChange={(e) => set("last_name", e.target.value)}
-            className={inputCls}
+            type="number"
+            inputMode="numeric"
+            min={18}
+            max={99}
+            value={value.age ?? ""}
+            onChange={(e) => set("age", e.target.value ? Number(e.target.value) : null)}
+            className={inputCls + " max-w-[8rem]"}
+            placeholder="24"
           />
-        </div>
-      </div>
-
-      <div>
-        <label className="text-sm font-medium text-ink">Edad</label>
-        <input
-          type="number"
-          inputMode="numeric"
-          required
-          min={18}
-          max={99}
-          placeholder="24"
-          value={value.age}
-          onChange={(e) => set("age", e.target.value)}
-          className={inputCls + " max-w-[8rem]"}
-        />
-      </div>
-
-      <div>
-        <label className="text-sm font-medium text-ink">Género</label>
-        <Chips options={GENDER_LABELS} value={value.gender as never} onChange={(v) => set("gender", v)} />
-      </div>
-
-      <div>
-        <label className="text-sm font-medium text-ink">Ocupación</label>
-        <Chips
-          options={OCCUPATION_LABELS}
-          value={value.occupation_type as never}
-          onChange={(v) => set("occupation_type", v)}
-        />
-        {value.occupation_type && (
-          <input
-            type="text"
-            placeholder={
-              value.occupation_type === "estudiante"
-                ? "¿Qué y dónde estudias? (opcional)"
-                : value.occupation_type === "trabajador"
-                ? "¿En qué trabajas? (opcional)"
-                : "Cuéntanos (opcional)"
-            }
-            value={value.occupation}
-            onChange={(e) => set("occupation", e.target.value)}
-            className={inputCls + " mt-2"}
-          />
-        )}
-      </div>
-
-      <div>
-        <label className="text-sm font-medium text-ink">¿Fumas?</label>
-        <Chips
-          options={[
-            ["no", "No"],
-            ["si", "Sí"],
-          ]}
-          value={value.smoker as never}
-          onChange={(v) => set("smoker", v)}
-        />
-      </div>
-
-      <div>
-        <label className="text-sm font-medium text-ink">¿Por cuánto tiempo quieres alquilar?</label>
-        <Chips
-          options={STAY_OPTIONS.map((o) => [String(o.v), o.label] as [string, string])}
-          value={value.stay_months}
-          onChange={(v) => set("stay_months", v)}
-        />
-      </div>
-
-      {showPhone && (
-        <div>
-          <label className="text-sm font-medium text-ink">WhatsApp (con código de país)</label>
+        </Field>
+        <Field label="Eres">
+          <Chips options={GENDER_LABELS} value={value.gender} onChange={(v) => set("gender", v)} />
+        </Field>
+        <Field label="WhatsApp (con código de país)" hint="🔒 No es público. Solo lo ve el dueño de la habitación a la que te postulas.">
           <input
             type="tel"
-            required
-            placeholder="+584141234567"
-            value={value.phone}
+            autoComplete="tel"
+            value={value.phone ?? ""}
             onChange={(e) => set("phone", e.target.value)}
             className={inputCls}
+            placeholder="+584141234567"
           />
-          <p className="text-xs text-muted mt-1">
-            🔒 No es público. Solo lo ve quien tú elijas.
-          </p>
+        </Field>
+      </Section>
+
+      <Section title="A qué te dedicas">
+        <Field label="Ocupación">
+          <Chips
+            options={OCCUPATION_LABELS}
+            value={value.occupation_type}
+            onChange={(v) => set("occupation_type", v)}
+          />
+        </Field>
+        {value.occupation_type === "estudiante" && (
+          <>
+            <Field label="Universidad">
+              <select
+                value={otherUni ? "__otra" : value.university ?? ""}
+                onChange={(e) => {
+                  if (e.target.value === "__otra") {
+                    setOtherUni(true);
+                    set("university", "");
+                  } else {
+                    setOtherUni(false);
+                    set("university", e.target.value);
+                  }
+                }}
+                className={inputCls}
+              >
+                <option value="">Selecciona tu universidad</option>
+                {UNIVERSITIES.map((u) => (
+                  <option key={u} value={u}>
+                    {u}
+                  </option>
+                ))}
+                <option value="__otra">Otra…</option>
+              </select>
+              {otherUni && (
+                <input
+                  value={value.university ?? ""}
+                  onChange={(e) => set("university", e.target.value)}
+                  className={inputCls + " mt-2"}
+                  placeholder="Nombre de tu universidad o instituto"
+                />
+              )}
+            </Field>
+            <Field label="Carrera" optional>
+              <input
+                value={value.career ?? ""}
+                onChange={(e) => set("career", e.target.value)}
+                className={inputCls}
+                placeholder="Ej: Derecho, Ingeniería Civil"
+              />
+            </Field>
+          </>
+        )}
+        {value.occupation_type && value.occupation_type !== "estudiante" && (
+          <Field label={value.occupation_type === "trabajador" ? "¿En qué trabajas?" : "Cuéntanos"} optional>
+            <input
+              value={value.occupation ?? ""}
+              onChange={(e) => set("occupation", e.target.value)}
+              className={inputCls}
+              placeholder={value.occupation_type === "trabajador" ? "Ej: Diseñadora, remoto" : ""}
+            />
+          </Field>
+        )}
+      </Section>
+
+      <Section title="Cómo convives">
+        <Field label="¿Fumas?">
+          <Chips
+            options={[
+              ["no", "No fumo"],
+              ["si", "Sí fumo"],
+            ]}
+            value={yesNo(value.smoker)}
+            onChange={(v) => set("smoker", v === "si")}
+          />
+        </Field>
+        <Field label="¿Tienes mascota?">
+          <Chips
+            options={[
+              ["no", "No"],
+              ["si", "Sí"],
+            ]}
+            value={yesNo(value.has_pets)}
+            onChange={(v) => set("has_pets", v === "si")}
+          />
+        </Field>
+        <Field label="Horario" optional>
+          <Chips options={SCHEDULE_LABELS} value={value.schedule} onChange={(v) => set("schedule", v)} />
+        </Field>
+        <Field label="Estilo" optional>
+          <Chips options={LIFESTYLE_LABELS} value={value.lifestyle} onChange={(v) => set("lifestyle", v)} />
+        </Field>
+      </Section>
+
+      <Section title="Qué buscas">
+        <div className="grid grid-cols-2 gap-3">
+          <Field label="Ciudad" optional>
+            <select
+              value={value.preferred_city ?? ""}
+              onChange={(e) => set("preferred_city", e.target.value || null)}
+              className={inputCls}
+            >
+              <option value="">Cualquiera</option>
+              {CITIES.map((c) => (
+                <option key={c}>{c}</option>
+              ))}
+            </select>
+          </Field>
+          <Field label="Presupuesto máx. (USD)" optional>
+            <input
+              type="number"
+              inputMode="numeric"
+              min={0}
+              value={value.budget_max ?? ""}
+              onChange={(e) => set("budget_max", e.target.value ? Number(e.target.value) : null)}
+              className={inputCls}
+              placeholder="150"
+            />
+          </Field>
         </div>
-      )}
-    </>
-  );
-}
-
-export function missingProfileChoice(p: ProfileState): string {
-  if (!p.gender) return "Selecciona tu género.";
-  if (!p.occupation_type) return "Selecciona si trabajas, estudias u otro.";
-  if (!p.smoker) return "Indica si fumas.";
-  if (!p.stay_months) return "Indica por cuánto tiempo quieres alquilar.";
-  return "";
-}
-
-/**
- * Pantalla de éxito con el link privado del panel.
- * Sin login, este link ES la cuenta: hay que guardarlo.
- */
-export function PrivateLinkCard({
-  url,
-  title,
-  description,
-  phone,
-}: {
-  url: string;
-  title: string;
-  description: string;
-  phone?: string;
-}) {
-  const [copied, setCopied] = useState(false);
-  const waText = encodeURIComponent(`Mi panel privado de Rumi (no lo compartas): ${url}`);
-  const waUrl = phone
-    ? `https://wa.me/${phone.replace(/\D/g, "")}?text=${waText}`
-    : `https://wa.me/?text=${waText}`;
-
-  return (
-    <div className="max-w-md mx-auto px-4 py-12 space-y-5 text-center">
-      <div className="w-14 h-14 bg-primary-light rounded-full flex items-center justify-center mx-auto">
-        <Check size={28} className="text-primary" />
-      </div>
-      <h1 className="text-xl font-bold text-ink">{title}</h1>
-      <p className="text-muted text-sm">{description}</p>
-
-      <div className="text-left bg-rumi-soft border border-primary/20 rounded-xl p-4 space-y-3">
-        <p className="text-sm font-semibold text-ink">🔑 Tu link privado</p>
-        <p className="text-xs text-muted">
-          Aquí verás las solicitudes. Guárdalo: es la única forma de entrar a tu panel.
-        </p>
-        <p className="text-xs font-mono break-all bg-white rounded-lg px-3 py-2 border border-gray-200">
-          {url}
-        </p>
-        <div className="grid grid-cols-2 gap-2">
-          <a
-            href={waUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="flex items-center justify-center gap-1.5 py-2.5 bg-whatsapp text-white text-sm font-medium rounded-lg"
-          >
-            <WhatsAppIcon />
-            Enviármelo
-          </a>
-          <button
-            type="button"
-            onClick={() => {
-              navigator.clipboard?.writeText(url).then(() => setCopied(true));
-            }}
-            className="flex items-center justify-center gap-1.5 py-2.5 border border-gray-200 bg-white text-ink text-sm font-medium rounded-lg"
-          >
-            <Copy size={15} />
-            {copied ? "Copiado" : "Copiar"}
-          </button>
-        </div>
-      </div>
-
-      <Link
-        href={url.replace(/^https?:\/\/[^/]+/, "")}
-        className="inline-block text-sm font-medium text-primary hover:underline"
-      >
-        Ir a mi panel →
-      </Link>
+        <Field label="¿Por cuánto tiempo?">
+          <Chips
+            options={STAY_OPTIONS.map((o) => [String(o.v), o.label] as [string, string])}
+            value={value.stay_months ? String(value.stay_months) : ""}
+            onChange={(v) => set("stay_months", Number(v))}
+          />
+        </Field>
+        <Field label="¿Desde cuándo?" optional>
+          <input
+            type="date"
+            value={value.move_in_date ?? ""}
+            onChange={(e) => set("move_in_date", e.target.value || null)}
+            className={inputCls}
+          />
+        </Field>
+        <Field label="Preséntate" hint="Lo lee el dueño antes de escribirte. 2 o 3 frases bastan." optional>
+          <textarea
+            rows={4}
+            value={value.bio}
+            onChange={(e) => set("bio", e.target.value)}
+            className={inputCls + " resize-none"}
+            placeholder="Ej: Soy de Maturín, estudio en la UCAB. Tranquila, ordenada, me gusta cocinar…"
+          />
+        </Field>
+      </Section>
     </div>
   );
 }

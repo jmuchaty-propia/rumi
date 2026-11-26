@@ -8,14 +8,11 @@ import { PhotoGallery } from "@/components/photo-gallery";
 import { RoomLocationMap } from "@/components/room-location-map";
 import { RoomConditions } from "@/components/conditions";
 import Link from "next/link";
+import { FEATURES } from "@/lib/types";
 import {
   ArrowLeft,
-  Zap,
-  Droplets,
-  Wifi,
-  Snowflake,
-  Bitcoin,
   ShieldCheck,
+  Check,
   MapPin,
   Lock,
   Calendar,
@@ -53,18 +50,12 @@ export default function RoomDetailPage() {
   }
 
 
-  const services = [
-    { icon: Zap, label: "Planta eléctrica", active: room.has_planta },
-    { icon: Droplets, label: "Agua 24h", active: room.has_agua },
-    { icon: Wifi, label: "WiFi incluido", active: room.has_wifi },
-    { icon: Snowflake, label: "Aire acondicionado", active: room.has_ac },
-    { icon: Bitcoin, label: "Acepta crypto", active: room.accepts_crypto },
-  ];
+  const services = FEATURES.filter((f) => room[f.key]).map((f) => ({ label: f.label, active: true }));
 
   return (
-    <div className="max-w-lg mx-auto px-4 py-6 space-y-5">
+    <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
       <Link
-        href="/"
+        href="/habitaciones"
         className="inline-flex items-center gap-1 text-sm text-muted hover:text-ink transition-colors"
       >
         <ArrowLeft size={16} />
@@ -143,11 +134,12 @@ export default function RoomDetailPage() {
         <RoomConditions room={room} />
       </div>
 
-      {/* Services */}
+      {/* Características */}
+      {services.length > 0 && (
       <div>
-        <h2 className="text-sm font-semibold text-ink mb-2">Servicios</h2>
+        <h2 className="text-sm font-semibold text-ink mb-2">Características</h2>
         <div className="grid grid-cols-2 gap-2">
-          {services.map(({ icon: Icon, label, active }) => (
+          {services.map(({ label, active }) => (
             <div
               key={label}
               className={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg ${
@@ -156,12 +148,13 @@ export default function RoomDetailPage() {
                   : "bg-gray-50 text-ink/30 line-through"
               }`}
             >
-              <Icon size={16} />
+              <Check size={16} />
               {label}
             </div>
           ))}
         </div>
       </div>
+      )}
 
       {/* La casa */}
       {room.home_photos?.length > 0 && (

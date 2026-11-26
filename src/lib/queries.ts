@@ -1,52 +1,31 @@
 import { supabase } from "./supabase";
-import {
-  Application,
-  Invitation,
-  Room,
-  RoomPrivate,
-  SeekerPrivate,
-  SeekerProfile,
-} from "./types";
+import { Application, Profile, Room } from "./types";
 
-// Columnas públicas (sin teléfono ni token). La base de datos bloquea el resto.
+// Columnas públicas del anuncio (sin teléfono ni token). La base de datos bloquea el resto.
 const ROOM_COLS =
   "id,title,description,price,currency,location_city,location_zone,room_type,gender_pref," +
-  "available_from,photos,home_photos,latitude,longitude,location_exact,has_planta,has_agua," +
-  "has_wifi,has_ac,accepts_crypto,owner_direct,verified,includes_services,is_demo," +
-  "smoking_allowed,allowed_occupations,min_stay_months,deposit_months,advance_months," +
-  "is_active,created_at";
+  "available_from,photos,home_photos,latitude,longitude,location_exact," +
+  "private_bathroom,furnished,has_washer,has_parking,has_planta,has_agua,has_wifi,has_ac," +
+  "accepts_crypto,owner_direct,includes_services,verified,is_demo," +
+  "smoking_allowed,pets_allowed,allowed_occupations,min_stay_months,deposit_months,advance_months," +
+  "is_active,approved,owner_id,created_at";
 
-const SEEKER_COLS =
-  "id,name,last_initial,age,gender,occupation_type,occupation,bio,budget_min,budget_max," +
-  "currency,preferred_city,preferred_zones,move_in_date,avatar_url,smoker,stay_months," +
-  "verified,is_demo,is_active,created_at";
-
-export type NewRoom = Omit<RoomPrivate, "id" | "created_at" | "verified" | "is_demo" | "is_active">;
-export type NewSeeker = Omit<
-  SeekerPrivate,
-  "id" | "created_at" | "verified" | "is_demo" | "is_active" | "last_initial"
+export type NewRoom = Omit<
+  Room,
+  "id" | "created_at" | "verified" | "is_demo" | "is_active" | "approved" | "owner_id"
 >;
-export type NewApplication = Omit<Application, "id" | "status" | "created_at">;
-export type NewInvitation = Omit<Invitation, "id" | "status" | "created_at">;
 
+/** Anuncios públicos (activos y aprobados) */
 export async function getRooms(): Promise<Room[]> {
   const { data, error } = await supabase
     .from("rooms")
     .select(ROOM_COLS)
+    .eq("is_active", true)
+    .eq("approved", true)
     .order("is_demo", { ascending: true })
     .order("created_at", { ascending: false });
   if (error) throw error;
   return (data as unknown as Room[]) || [];
-}
-
-export async function getSeekers(): Promise<SeekerProfile[]> {
-  const { data, error } = await supabase
-    .from("seekers")
-    .select(SEEKER_COLS)
-    .order("is_demo", { ascending: true })
-    .order("created_at", { ascending: false });
-  if (error) throw error;
-  return (data as unknown as SeekerProfile[]) || [];
 }
 
 export async function getRoomById(id: string): Promise<Room | null> {
@@ -55,84 +34,143 @@ export async function getRoomById(id: string): Promise<Room | null> {
   return data as unknown as Room | null;
 }
 
-export async function getSeekerById(id: string): Promise<SeekerProfile | null> {
+export async function createRoom(room: NewRoom, ownerId: string): Promise<string> {
+  const id = crypto.randomUUID();
+  const { error } = await supabase.from("rooms").insert({ ...room, id, owner_id: ownerId });
+  if (error) throw error;
+  return id;
+}
+
+export async function getMyRooms(ownerId: string): Promise<Room[]> {
   const { data, error } = await supabase
-    .from("seekers")
-    .select(SEEKER_COLS)
-    .eq("id", id)
+    .from("rooms")
+    .select(ROOM_COLS)
+    .eq("owner_id", ownerId)
+    .order("created_at", { ascending: false });
+  if (error) throw error;
+  return (data as unknown as Room[]) || [];
+}
+
+export async function setRoomActive(id: string, active: boolean) {
+  const { error } = await supabase.from("rooms").update({ is_active: active }).eq("id", id);
+  if (error) throw error;
+}
+
+// ---- Perfil ----
+
+export async function getProfile(id: string): Promise<Profile | null> {
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", id).maybeSingle();
+  if (error) throw error;
+  return data as Profile | null;
+}
+
+/** Crea el perfil vacío la primera vez que la persona entra */
+export async function ensureProfile(
+  id: string,
+  seed: { name?: string; last_name?: string; avatar_url?: string | null }
+): Promise<Profile> {
+  const existing = await getProfile(id);
+  if (existing) return existing;
+  const { data, error } = await supabase
+    .from("profiles")
+    .insert({ id, name: seed.name ?? "", last_name: seed.last_name ?? "", avatar_url: seed.avatar_url ?? null })
+    .select("*")
+    .single();
+  if (error) {
+    // Otra pestaña lo creó al mismo tiempo
+    const again = await getProfile(id);
+    if (again) return again;
+    throw error;
+  }
+  return data as Profile;
+}
+
+export async function updateProfile(id: string, patch: Partial<Profile>): Promise<Profile> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const { id: _ignore, created_at: _c, ...rest } = patch;
+  const { data, error } = await supabase.from("profiles").update(rest).eq("id", id).select("*").single();
+  if (error) throw error;
+  return data as Profile;
+}
+
+// ---- Postulaciones ----
+
+export async function applyToRoom(a: {
+  room_id: string;
+  applicant_id: string;
+  message: string;
+  move_in_date: string | null;
+}): Promise<void> {
+  const { error } = await supabase.from("applications").insert({ ...a, status: "pendiente" });
+  if (error) {
+    if (error.code === "23505") throw new Error("ya_postulado");
+    throw error;
+  }
+}
+
+export async function getMyApplicationFor(roomId: string, uid: string): Promise<Application | null> {
+  const { data } = await supabase
+    .from("applications")
+    .select("id,room_id,applicant_id,message,move_in_date,status,created_at")
+    .eq("room_id", roomId)
+    .eq("applicant_id", uid)
     .maybeSingle();
-  if (error) return null;
-  return data as unknown as SeekerProfile | null;
+  return (data as Application | null) ?? null;
 }
 
-/** Crea el anuncio y devuelve el token secreto de su panel */
-export async function createRoom(room: Omit<NewRoom, "owner_token">): Promise<string> {
-  const owner_token = crypto.randomUUID();
-  const { error } = await supabase.from("rooms").insert({ ...room, owner_token });
+export type SentApplication = Application & { room: Room | null };
+
+export async function getSentApplications(uid: string): Promise<SentApplication[]> {
+  const { data, error } = await supabase
+    .from("applications")
+    .select("id,room_id,applicant_id,message,move_in_date,status,created_at")
+    .eq("applicant_id", uid)
+    .order("created_at", { ascending: false });
   if (error) throw error;
-  return owner_token;
+  const apps = (data as Application[]) || [];
+  const ids = Array.from(new Set(apps.map((a) => a.room_id)));
+  let rooms: Room[] = [];
+  if (ids.length) {
+    const r = await supabase.from("rooms").select(ROOM_COLS).in("id", ids);
+    rooms = (r.data as unknown as Room[]) || [];
+  }
+  return apps.map((a) => ({ ...a, room: rooms.find((r) => r.id === a.room_id) ?? null }));
 }
 
-export async function createSeeker(seeker: Omit<NewSeeker, "owner_token">): Promise<string> {
-  const owner_token = crypto.randomUUID();
-  const { error } = await supabase.from("seekers").insert({ ...seeker, owner_token });
+export type ReceivedApplication = Application & { profile: Profile | null };
+
+export async function getRoomApplications(roomId: string): Promise<ReceivedApplication[]> {
+  const { data, error } = await supabase
+    .from("applications")
+    .select("id,room_id,applicant_id,message,move_in_date,status,created_at,profile:profiles(*)")
+    .eq("room_id", roomId)
+    .order("created_at", { ascending: false });
   if (error) throw error;
-  return owner_token;
+  return (data as unknown as ReceivedApplication[]) || [];
 }
 
-export async function createApplication(a: NewApplication): Promise<void> {
-  const { error } = await supabase.from("applications").insert(a);
-  if (error) throw error;
+/** Cuántas postulaciones nuevas tiene cada uno de mis anuncios */
+export async function getPendingCounts(roomIds: string[]): Promise<Record<string, number>> {
+  if (!roomIds.length) return {};
+  const { data } = await supabase
+    .from("applications")
+    .select("room_id")
+    .in("room_id", roomIds)
+    .eq("status", "pendiente");
+  const out: Record<string, number> = {};
+  for (const row of (data as { room_id: string }[]) || []) out[row.room_id] = (out[row.room_id] || 0) + 1;
+  return out;
 }
 
-export async function createInvitation(i: NewInvitation): Promise<void> {
-  const { error } = await supabase.from("invitations").insert(i);
-  if (error) throw error;
-}
-
-// ---- Paneles privados (por token) ----
-
-export async function getRoomPanel(
-  token: string
-): Promise<{ room: RoomPrivate; applications: Application[] } | null> {
-  const { data, error } = await supabase.rpc("get_room_panel", { p_token: token });
-  if (error) return null;
-  return data;
-}
-
-export async function setApplicationStatus(token: string, id: string, status: string) {
-  const { error } = await supabase.rpc("set_application_status", {
-    p_token: token,
-    p_id: id,
-    p_status: status,
-  });
-  if (error) throw error;
-}
-
-export async function setRoomActive(token: string, active: boolean) {
-  const { error } = await supabase.rpc("set_room_active", { p_token: token, p_active: active });
-  if (error) throw error;
-}
-
-export async function getSeekerPanel(
-  token: string
-): Promise<{ seeker: SeekerPrivate; invitations: Invitation[] } | null> {
-  const { data, error } = await supabase.rpc("get_seeker_panel", { p_token: token });
-  if (error) return null;
-  return data;
-}
-
-export async function setInvitationStatus(token: string, id: string, status: string) {
-  const { error } = await supabase.rpc("set_invitation_status", {
-    p_token: token,
-    p_id: id,
-    p_status: status,
-  });
+export async function setApplicationStatus(id: string, status: string) {
+  const { error } = await supabase.from("applications").update({ status }).eq("id", id);
   if (error) throw error;
 }
 
-export async function setSeekerActive(token: string, active: boolean) {
-  const { error } = await supabase.rpc("set_seeker_active", { p_token: token, p_active: active });
+// ---- Contacto ----
+
+export async function sendContactMessage(m: { name: string; email: string; topic: string; message: string }) {
+  const { error } = await supabase.from("contact_messages").insert(m);
   if (error) throw error;
 }
 
