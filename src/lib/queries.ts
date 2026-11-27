@@ -11,11 +11,11 @@ const ROOM_COLS =
   "is_active,approved,owner_id,created_at," +
   "owner_lives_in,publisher_type,agency_name,kitchen_type,kitchen_equipped,ac_type,bed_type," +
   "home_size_m2,home_bedrooms,home_bathrooms,roommates,roommates_gender," +
-  "couples_allowed,visits_allowed,age_min,age_max";
+  "couples_allowed,visits_allowed,age_min,age_max,building_amenities,views";
 
 export type NewRoom = Omit<
   Room,
-  "id" | "created_at" | "verified" | "is_demo" | "is_active" | "approved" | "owner_id"
+  "id" | "created_at" | "verified" | "is_demo" | "is_active" | "approved" | "owner_id" | "views"
 >;
 
 /** Anuncios públicos (activos y aprobados) */
@@ -229,4 +229,21 @@ export async function getRoomOwner(roomId: string): Promise<OwnerCard | null> {
   const { data, error } = await supabase.rpc("room_owner_card", { p_room: roomId });
   if (error || !data || !(data as OwnerCard[]).length) return null;
   return (data as OwnerCard[])[0];
+}
+
+/** Suma una visita (una vez por sesión del navegador) */
+export async function countRoomView(roomId: string) {
+  try {
+    const key = `rumi_view_${roomId}`;
+    if (sessionStorage.getItem(key)) return;
+    sessionStorage.setItem(key, "1");
+  } catch {
+    // sin sessionStorage: se cuenta igual
+  }
+  await supabase.rpc("count_room_view", { p_room: roomId });
+}
+
+export async function reportRoom(r: { room_id: string; reason: string; comment: string; reporter_id: string | null }) {
+  const { error } = await supabase.from("room_reports").insert(r);
+  if (error) throw error;
 }

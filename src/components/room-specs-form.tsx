@@ -2,6 +2,7 @@
 
 import {
   AC_LABELS,
+  BUILDING_AMENITIES,
   AcType,
   BED_LABELS,
   BedType,
@@ -32,6 +33,7 @@ export interface RoomSpecsValue {
   age_max: string;
   publisher_type: PublisherType;
   agency_name: string;
+  building_amenities: string[];
 }
 
 export const EMPTY_SPECS: RoomSpecsValue = {
@@ -52,6 +54,7 @@ export const EMPTY_SPECS: RoomSpecsValue = {
   age_max: "",
   publisher_type: "particular",
   agency_name: "",
+  building_amenities: [],
 };
 
 const num = (v: string) => (v.trim() === "" ? null : Number(v));
@@ -77,6 +80,7 @@ export function specsToRoom(s: RoomSpecsValue) {
     age_max: num(s.age_max),
     publisher_type: s.publisher_type,
     agency_name: s.publisher_type === "particular" ? null : s.agency_name.trim() || null,
+    building_amenities: s.building_amenities,
   };
 }
 
@@ -170,6 +174,32 @@ export function RoomSpecsFields({
             </label>
           )}
         </Field>
+      </Section>
+
+      <Section title="Servicios del edificio o la casa">
+        <p className="text-xs text-muted -mt-2">Lo primero que pregunta todo el mundo. Marca todo lo que aplique.</p>
+        <div className="flex flex-wrap gap-2">
+          {BUILDING_AMENITIES.map((a) => {
+            const on = value.building_amenities.includes(a.key);
+            return (
+              <button
+                key={a.key}
+                type="button"
+                onClick={() =>
+                  set(
+                    "building_amenities",
+                    on ? value.building_amenities.filter((k) => k !== a.key) : [...value.building_amenities, a.key]
+                  )
+                }
+                className={`px-3 py-2 rounded-lg border text-sm transition-colors ${
+                  on ? "bg-primary/5 border-primary/40 text-primary font-medium" : "border-gray-200 text-ink/60 hover:border-gray-300"
+                }`}
+              >
+                {a.label}
+              </button>
+            );
+          })}
+        </div>
       </Section>
 
       <Section title="Quién vive en la casa">

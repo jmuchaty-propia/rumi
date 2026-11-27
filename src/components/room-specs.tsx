@@ -1,6 +1,7 @@
 import { Check, Wallet, X } from "lucide-react";
 import {
   AC_LABELS,
+  AMENITY_LABEL,
   BED_LABELS,
   KITCHEN_LABELS,
   OCCUPATION_PLURAL,
@@ -125,12 +126,24 @@ export function RoomSpecs({ room: r }: { room: Room }) {
             r.kitchen_type && KITCHEN_LABELS[r.kitchen_type] + (r.kitchen_equipped && r.kitchen_type !== "sin_cocina" ? ", equipada (nevera, microondas)" : ""),
             r.has_wifi && "WiFi",
             r.has_washer && "Lavadora",
-            r.has_parking && "Estacionamiento",
-            r.has_planta && "Planta eléctrica",
-            r.has_agua && "Agua 24h / tanque",
             r.accepts_crypto && "Acepta pago en crypto",
           ]}
         />
+      </Block>
+
+      <Block title="Servicios del edificio o la casa">
+        {r.has_planta || r.has_agua || r.has_parking || r.building_amenities?.length ? (
+          <Bullets
+            items={[
+              r.has_planta && "Planta eléctrica",
+              r.has_agua && "Agua todo el día",
+              r.has_parking && "Estacionamiento",
+              ...(r.building_amenities ?? []).map((k) => AMENITY_LABEL[k]),
+            ]}
+          />
+        ) : (
+          <p className="text-sm text-muted">El anunciante no indicó servicios. Pregúntale por agua, luz y seguridad.</p>
+        )}
       </Block>
 
       <Block title="Tus compañeros/as">

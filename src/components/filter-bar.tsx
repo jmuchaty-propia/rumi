@@ -1,6 +1,6 @@
 "use client";
 
-import { FEATURES, FeatureKey, ROOM_TYPE_SHORT, Room, RoomType, STAY_OPTIONS } from "@/lib/types";
+import { BUILDING_AMENITIES, FEATURES, FeatureKey, ROOM_TYPE_SHORT, Room, RoomType, STAY_OPTIONS } from "@/lib/types";
 import { Chips, inputCls } from "./form-bits";
 
 export interface Filters {
@@ -15,6 +15,7 @@ export interface Filters {
   pets: boolean;
   stay: string;
   features: FeatureKey[];
+  amenities: string[];
   ownerDirect: boolean;
 }
 
@@ -30,6 +31,7 @@ export const EMPTY_FILTERS: Filters = {
   pets: false,
   stay: "",
   features: [],
+  amenities: [],
   ownerDirect: false,
 };
 
@@ -46,7 +48,8 @@ export function countActive(f: Filters) {
   return (
     [f.city, f.zone, f.priceMin || f.priceMax, f.roomType, f.soy, f.occupation, f.stay].filter(Boolean).length +
     [f.smoker, f.pets, f.ownerDirect].filter(Boolean).length +
-    f.features.length
+    f.features.length +
+    f.amenities.length
   );
 }
 
@@ -68,6 +71,7 @@ export function matches(r: Room, f: Filters) {
   if (f.stay && r.min_stay_months && r.min_stay_months > Number(f.stay)) return false;
   if (f.ownerDirect && !r.owner_direct) return false;
   for (const k of f.features) if (!r[k]) return false;
+  for (const k of f.amenities) if (!(r.building_amenities ?? []).includes(k)) return false;
   return true;
 }
 
@@ -197,6 +201,21 @@ export function FilterPanel({
           />
         ))}
         <Toggle label="Dueño directo" on={value.ownerDirect} onChange={(v) => set("ownerDirect", v)} />
+      </Group>
+
+      <Group title="Edificio">
+        {BUILDING_AMENITIES.filter((a) =>
+          ["vigilancia", "conjunto_cerrado", "pozo", "tanque", "hidroneumatico", "ascensor", "gas_directo", "fibra"].includes(a.key)
+        ).map((a) => (
+          <Toggle
+            key={a.key}
+            label={a.label}
+            on={value.amenities.includes(a.key)}
+            onChange={(on) =>
+              set("amenities", on ? [...value.amenities, a.key] : value.amenities.filter((k) => k !== a.key))
+            }
+          />
+        ))}
       </Group>
     </div>
   );

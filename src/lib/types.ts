@@ -115,6 +115,9 @@ export interface Room {
   visits_allowed: boolean;
   age_min: number | null;
   age_max: number | null;
+  /** Servicios del edificio o la casa (claves de BUILDING_AMENITIES) */
+  building_amenities: string[];
+  views: number;
   /** Anuncio de ejemplo (no contactable) */
   is_demo: boolean;
   is_active: boolean;
@@ -356,9 +359,39 @@ export const FEATURES = [
   { key: "has_washer", label: "Lavadora" },
   { key: "has_parking", label: "Estacionamiento" },
   { key: "has_planta", label: "Planta eléctrica" },
-  { key: "has_agua", label: "Agua 24h / tanque" },
+  { key: "has_agua", label: "Agua todo el día" },
   { key: "includes_services", label: "Servicios incluidos" },
   { key: "accepts_crypto", label: "Acepta crypto" },
 ] as const;
 
 export type FeatureKey = (typeof FEATURES)[number]["key"];
+
+/** Lo que se pregunta siempre en Venezuela sobre el edificio o la casa */
+export const BUILDING_AMENITIES = [
+  { key: "vigilancia", label: "Vigilancia 24h" },
+  { key: "conjunto_cerrado", label: "Conjunto o edificio cerrado" },
+  { key: "ascensor", label: "Ascensor" },
+  { key: "pozo", label: "Pozo de agua" },
+  { key: "tanque", label: "Tanque de agua" },
+  { key: "hidroneumatico", label: "Hidroneumático" },
+  { key: "calentador", label: "Calentador de agua" },
+  { key: "gas_directo", label: "Gas directo" },
+  { key: "gas_bombona", label: "Gas por bombona" },
+  { key: "fibra", label: "Internet por fibra óptica" },
+  { key: "areas_comunes", label: "Áreas comunes" },
+  { key: "piscina", label: "Piscina" },
+  { key: "transporte", label: "Cerca de transporte público" },
+] as const;
+
+export const AMENITY_LABEL: Record<string, string> = Object.fromEntries(
+  BUILDING_AMENITIES.map((a) => [a.key, a.label])
+);
+
+export const REPORT_REASONS: [string, string][] = [
+  ["estafa", "Parece una estafa"],
+  ["no_disponible", "Ya no está disponible"],
+  ["fotos_falsas", "Las fotos no son reales"],
+  ["datos_falsos", "Precio o datos falsos"],
+  ["inapropiado", "Contenido inapropiado"],
+  ["otro", "Otro motivo"],
+];

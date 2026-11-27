@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { getRoomById } from "@/lib/queries";
+import { countRoomView, getRoomById } from "@/lib/queries";
+import { ReportButton } from "@/components/report-button";
 import { Room } from "@/lib/types";
 import { useParams } from "next/navigation";
 import { PhotoGallery } from "@/components/photo-gallery";
@@ -26,7 +27,10 @@ export default function RoomDetailPage() {
 
   useEffect(() => {
     getRoomById(id)
-      .then(setRoom)
+      .then((r) => {
+        setRoom(r);
+        if (r && !r.is_demo) countRoomView(r.id);
+      })
       .finally(() => setLoading(false));
   }, [id]);
 
@@ -98,6 +102,10 @@ export default function RoomDetailPage() {
         </div>
 
         <p className="text-sm text-ink/80">{quickFacts(room).join(" · ")}</p>
+        <p className="text-xs text-muted">
+          Publicado {daysAgo(room.created_at)}
+          {room.views > 0 && ` · ${room.views} ${room.views === 1 ? "visita" : "visitas"}`}
+        </p>
 
         {/* Badges */}
         <div className="flex flex-wrap gap-2">
@@ -151,6 +159,9 @@ export default function RoomDetailPage() {
       )}
 
       <OwnerCard room={room} />
+      <div className="text-right -mt-2">
+        <ReportButton roomId={room.id} />
+      </div>
 
       {/* Ubicación */}
       {room.latitude != null && room.longitude != null && (
@@ -185,4 +196,13 @@ export default function RoomDetailPage() {
       </div>
     </div>
   );
+}
+
+function daysAgo(iso: string) {
+  const d = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if (d <= 0) return "hoy";
+  if (d === 1) return "ayer";
+  if (d < 30) return `hace ${d} días`;
+  const m = Math.floor(d / 30);
+  return `hace ${m} ${m === 1 ? "mes" : "meses"}`;
 }
