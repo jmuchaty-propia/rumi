@@ -1,6 +1,6 @@
 "use client";
 
-import { FEATURES, FeatureKey, Room, STAY_OPTIONS } from "@/lib/types";
+import { FEATURES, FeatureKey, ROOM_TYPE_SHORT, Room, RoomType, STAY_OPTIONS } from "@/lib/types";
 import { Chips, inputCls } from "./form-bits";
 
 export interface Filters {
@@ -8,7 +8,7 @@ export interface Filters {
   zone: string;
   priceMin: string;
   priceMax: string;
-  roomType: "" | "privada" | "compartida";
+  roomType: "" | RoomType;
   soy: "" | "chico" | "chica";
   occupation: "" | "estudiante" | "trabajador";
   smoker: boolean;
@@ -143,12 +143,9 @@ export function FilterPanel({
         </div>
       </Group>
 
-      <Group title="Tipo de habitación">
+      <Group title="Tipo">
         <Chips
-          options={[
-            ["privada", "Privada"],
-            ["compartida", "Compartida"],
-          ]}
+          options={ROOM_TYPE_SHORT}
           value={value.roomType}
           onChange={(v) => toggleOne("roomType", v)}
         />

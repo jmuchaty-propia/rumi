@@ -1,4 +1,4 @@
-import { Room } from "@/lib/types";
+import { Room, ROOM_TYPE_SHORT } from "@/lib/types";
 import { Zap, Wifi, Snowflake, Bath, Sofa, ShieldCheck, Camera, MapPin } from "lucide-react";
 import Link from "next/link";
 import { SafeImg } from "./ui";
@@ -67,7 +67,7 @@ export function RoomCard({ room }: { room: Room }) {
 
         <div className="flex flex-wrap gap-1.5">
           <span className="text-xs px-2 py-0.5 rounded bg-primary-light/40 text-primary-dark font-medium">
-            {room.room_type === "privada" ? "Privada" : "Compartida"}
+            {ROOM_TYPE_SHORT[room.room_type]}
           </span>
           {room.verified && (
             <span className="inline-flex items-center gap-1 text-xs px-2 py-0.5 rounded bg-primary/10 text-primary font-medium">

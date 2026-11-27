@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, MapPin, Search, ShieldCheck, UserCheck, Wallet, MessageCircle } from "lucide-react";
+import { Camera, Handshake, MapPin, Search, ShieldCheck, UserCheck, Wallet, MessageCircle } from "lucide-react";
 import { getRooms } from "@/lib/queries";
 import { CITIES, Room } from "@/lib/types";
 import { RoomCard } from "@/components/room-card";
@@ -37,11 +37,12 @@ export default function Home() {
       <section className="grid gap-6 lg:grid-cols-2 lg:items-center pt-2 lg:py-8">
         <div className="space-y-5">
           <h1 className="text-3xl sm:text-5xl font-extrabold text-ink tracking-tight leading-tight">
-            Alquila una habitación, <span className="text-primary">no un apartamento entero</span>
+            Tu habitación en la zona que quieres,{" "}
+            <span className="text-primary">con gente de verdad</span>
           </h1>
           <p className="text-muted text-base sm:text-lg">
-            Habitaciones para vivir de 3 meses en adelante, con fotos reales, condiciones claras y lo que
-            cuesta mudarte desde el primer vistazo.
+            Anuncios revisados uno a uno, sabes quién te alquila antes de escribirle y tratas directo con el
+            dueño. Sin intermediarios ni comisiones. Habitaciones y anexos en toda Venezuela.
           </p>
 
           <form
@@ -62,7 +63,7 @@ export default function Home() {
             <input
               value={zone}
               onChange={(e) => setZone(e.target.value)}
-              placeholder="Zona o urbanización"
+              placeholder="¿Dónde quieres vivir? Ej: Chacao, Naguanagua…"
               className="px-3 py-2.5 text-base sm:text-sm rounded-lg focus:outline-none"
             />
             <button className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg">
@@ -70,12 +71,17 @@ export default function Home() {
             </button>
           </form>
 
-          <p className="text-sm text-muted">
-            ¿Tienes una habitación libre?{" "}
-            <Link href="/publicar" className="text-primary font-medium hover:underline">
-              Publícala gratis
-            </Link>
-          </p>
+          <div className="flex flex-wrap gap-2">
+            {CITIES.map((c) => (
+              <Link
+                key={c}
+                href={`/habitaciones?ciudad=${encodeURIComponent(c)}`}
+                className="text-xs text-ink/70 bg-white border border-gray-200 hover:border-primary/40 hover:text-primary px-3 py-1.5 rounded-full"
+              >
+                {c}
+              </Link>
+            ))}
+          </div>
         </div>
 
         <div className="grid grid-cols-3 grid-rows-2 gap-2 h-56 sm:h-80">
@@ -103,27 +109,46 @@ export default function Home() {
         </div>
       </section>
 
-      {/* Qué hace distinto a Rumi */}
-      <section className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {[
-          { icon: Wallet, t: "Cuánto cuesta mudarte", d: "Depósito y adelanto en cada anuncio" },
-          { icon: Camera, t: "Fotos reales", d: "De la habitación y de la casa" },
-          { icon: ShieldCheck, t: "Anuncios revisados", d: "Revisamos cada anuncio antes de publicarlo" },
-          { icon: MessageCircle, t: "Contacto privado", d: "Tu número no es público" },
-        ].map(({ icon: Icon, t, d }) => (
-          <div key={t} className="bg-rumi-soft rounded-xl p-4">
-            <Icon size={22} className="text-primary" />
-            <p className="text-sm font-semibold text-ink mt-2">{t}</p>
-            <p className="text-xs text-muted">{d}</p>
-          </div>
-        ))}
+      {/* Por qué Rumi */}
+      <section className="space-y-4">
+        <h2 className="text-xl sm:text-2xl font-bold text-ink">Alquilar sin miedo a una estafa</h2>
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {[
+            {
+              icon: ShieldCheck,
+              t: "Anuncios reales",
+              d: "Revisamos cada anuncio a mano antes de publicarlo. Si algo no cuadra, no sale.",
+            },
+            {
+              icon: UserCheck,
+              t: "Sabes quién te alquila",
+              d: "Ves quién publica antes de postularte, y el dueño ve tu perfil antes de escribirte.",
+            },
+            {
+              icon: Handshake,
+              t: "Directo, sin comisiones",
+              d: "Ni intermediarios ni cobros extra. Publicar y postularte es gratis.",
+            },
+            {
+              icon: Wallet,
+              t: "Sabes cuánto pagas para entrar",
+              d: "Depósito y meses adelantados en cada anuncio. Sin sorpresas el día de la mudanza.",
+            },
+          ].map(({ icon: Icon, t, d }) => (
+            <div key={t} className="bg-rumi-soft rounded-xl p-4">
+              <Icon size={22} className="text-primary" />
+              <p className="text-sm font-semibold text-ink mt-2">{t}</p>
+              <p className="text-sm text-muted mt-0.5">{d}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       {/* Últimas habitaciones */}
       {latest.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-end justify-between">
-            <h2 className="text-xl font-bold text-ink">Habitaciones recientes</h2>
+            <h2 className="text-xl font-bold text-ink">Recién publicadas</h2>
             <Link href="/habitaciones" className="text-sm text-primary font-medium">
               Ver todas →
             </Link>
@@ -142,9 +167,9 @@ export default function Home() {
           <h2 className="text-lg font-bold text-ink">Si buscas habitación</h2>
           <ol className="space-y-3">
             {[
-              [UserCheck, "Crea tu cuenta y completa tu perfil", "Chico o chica, estudias o trabajas, si fumas, tus horarios…"],
-              [Search, "Filtra y encuentra tu habitación", "Por zona, precio, baño privado, mascotas y más."],
-              [MessageCircle, "Postúlate con un clic", "El dueño ve tu perfil y te escribe por WhatsApp."],
+              [Search, "Busca por zona", "Filtra por precio, baño privado, mascotas, anexos y más."],
+              [UserCheck, "Arma tu perfil una vez", "Quién eres, si estudias o trabajas, tus horarios. Así el dueño te conoce."],
+              [MessageCircle, "Postúlate y habla directo", "Si encajas, el dueño te escribe por WhatsApp. Sin intermediarios."],
             ].map(([Icon, t, d], i) => {
               const I = Icon as typeof Search;
               return (
@@ -163,12 +188,12 @@ export default function Home() {
           </Link>
         </div>
         <div className="bg-white border border-gray-100 rounded-2xl p-6 space-y-4">
-          <h2 className="text-lg font-bold text-ink">Si alquilas una habitación</h2>
+          <h2 className="text-lg font-bold text-ink">Si alquilas una habitación o anexo</h2>
           <ol className="space-y-3">
             {[
-              [Camera, "Publica gratis en 3 minutos", "Fotos, precio, depósito y tus condiciones."],
-              [MapPin, "Tú decides cuánto mostrar", "Ubicación exacta o aproximada. Tu teléfono no se publica."],
-              [UserCheck, "Recibe perfiles completos", "Ves quién cumple tus condiciones y eliges a quién escribir."],
+              [Camera, "Publica gratis en 3 minutos", "Habitación o anexo: fotos, precio, depósito y tus condiciones."],
+              [UserCheck, "Conoce a quien se postula", "Perfiles completos: edad, ocupación, universidad, si fuma. Tú eliges."],
+              [MapPin, "Tu número sigue siendo tuyo", "No se publica. Escribes solo a quien te interesa."],
             ].map(([Icon, t, d], i) => {
               const I = Icon as typeof Search;
               return (

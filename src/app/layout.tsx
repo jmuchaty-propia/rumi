@@ -5,9 +5,9 @@ import { Footer } from "@/components/footer";
 import { AuthProvider } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Rumi — Encuentra tu cuarto ideal en Venezuela",
+  title: "Rumi — Habitaciones y anexos en Venezuela, directo con el dueño",
   description:
-    "Habitaciones para vivir a mediano y largo plazo en Venezuela. Fotos reales, condiciones claras y contacto privado por WhatsApp.",
+    "Habitaciones y anexos en toda Venezuela. Anuncios revisados, trato directo con el dueño y sin comisiones.",
 };
 
 export default function RootLayout({

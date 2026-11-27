@@ -3,6 +3,26 @@ export type OccupationType = "trabajador" | "estudiante" | "otro";
 export type Schedule = "madrugador" | "nocturno" | "flexible";
 export type Lifestyle = "tranquilo" | "social" | "equilibrado";
 export type GenderPref = "cualquiera" | "solo_mujeres" | "solo_hombres";
+export type RoomType = "privada" | "compartida" | "anexo";
+
+export const ROOM_TYPE_LABELS: Record<RoomType, string> = {
+  privada: "Habitación privada",
+  compartida: "Habitación compartida",
+  anexo: "Anexo",
+};
+
+/** Etiqueta corta para tarjetas y chips */
+export const ROOM_TYPE_SHORT: Record<RoomType, string> = {
+  privada: "Privada",
+  compartida: "Compartida",
+  anexo: "Anexo",
+};
+
+export const ROOM_TYPE_HINTS: Record<RoomType, string> = {
+  privada: "Un cuarto solo para ti dentro de una casa o apartamento.",
+  compartida: "Compartes el cuarto con otra persona. Lo más económico.",
+  anexo: "Espacio independiente con entrada propia y normalmente baño y cocina propios.",
+};
 
 export interface Room {
   id: string;
@@ -16,7 +36,7 @@ export interface Room {
   longitude: number | null;
   /** true = pin exacto; false = zona aproximada (~500 m) */
   location_exact: boolean;
-  room_type: "privada" | "compartida";
+  room_type: RoomType;
   gender_pref: GenderPref;
   available_from: string | null;
   /** Fotos de la habitación */

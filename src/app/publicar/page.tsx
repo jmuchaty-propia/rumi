@@ -4,7 +4,7 @@ import { useState } from "react";
 import { ArrowLeft, Check, Clock } from "lucide-react";
 import Link from "next/link";
 import { createRoom, uploadPhoto } from "@/lib/queries";
-import { CITIES, FEATURES, GenderPref, OccupationType, STAY_OPTIONS, moveInCost } from "@/lib/types";
+import { CITIES, FEATURES, GenderPref, ROOM_TYPE_HINTS, RoomType, OccupationType, STAY_OPTIONS, moveInCost } from "@/lib/types";
 import { Chips, Section } from "@/components/form-bits";
 import { useAuth } from "@/lib/auth";
 import { RequireAuth } from "@/components/require-auth";
@@ -129,7 +129,7 @@ function Publicar() {
         ...form,
         price: Number(form.price),
         currency: "USD",
-        room_type: form.room_type as "privada" | "compartida",
+        room_type: form.room_type as RoomType,
         gender_pref: form.gender_pref as GenderPref,
         available_from: null,
         photos: roomUrls,
@@ -261,11 +261,13 @@ function Publicar() {
                 onChange={(e) => update("room_type", e.target.value)}
                 className={inputCls}
               >
-                <option value="privada">Privada</option>
-                <option value="compartida">Compartida</option>
+                <option value="privada">Habitación privada</option>
+                <option value="compartida">Habitación compartida</option>
+                <option value="anexo">Anexo</option>
               </select>
             </div>
           </div>
+          <p className="text-xs text-muted -mt-2">{ROOM_TYPE_HINTS[form.room_type as RoomType]}</p>
 
 
           <div>

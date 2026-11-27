@@ -55,7 +55,7 @@ export default function HabitacionesPage() {
   }, [rooms, filters, sort]);
 
   const active = countActive(filters);
-  const heading = filters.city ? `Habitaciones en ${filters.city}` : "Habitaciones en Venezuela";
+  const heading = filters.city ? `Habitaciones y anexos en ${filters.city}` : "Habitaciones y anexos en Venezuela";
 
   return (
     <div className="max-w-wide mx-auto px-4 py-6">

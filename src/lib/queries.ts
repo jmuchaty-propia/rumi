@@ -214,3 +214,16 @@ export async function uploadPhoto(
   const { data } = supabase.storage.from("room-photos").getPublicUrl(fileName);
   return data.publicUrl;
 }
+
+export interface OwnerCard {
+  name: string;
+  avatar_url: string | null;
+  member_since: string;
+}
+
+/** Nombre y foto de quien publica (lo único público de su perfil) */
+export async function getRoomOwner(roomId: string): Promise<OwnerCard | null> {
+  const { data, error } = await supabase.rpc("room_owner_card", { p_room: roomId });
+  if (error || !data || !(data as OwnerCard[]).length) return null;
+  return (data as OwnerCard[])[0];
+}

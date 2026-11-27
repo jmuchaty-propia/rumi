@@ -7,8 +7,9 @@ import { useParams } from "next/navigation";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { RoomLocationMap } from "@/components/room-location-map";
 import { RoomConditions } from "@/components/conditions";
+import { OwnerCard } from "@/components/owner-card";
 import Link from "next/link";
-import { FEATURES } from "@/lib/types";
+import { FEATURES, ROOM_TYPE_LABELS } from "@/lib/types";
 import {
   ArrowLeft,
   ShieldCheck,
@@ -101,7 +102,7 @@ export default function RoomDetailPage() {
         {/* Badges */}
         <div className="flex flex-wrap gap-2">
           <span className="text-xs px-2.5 py-1 rounded-md bg-primary-light/40 text-primary-dark font-medium">
-            {room.room_type === "privada" ? "Habitación privada" : "Compartida"}
+            {ROOM_TYPE_LABELS[room.room_type]}
           </span>
           {room.verified && (
             <span className="inline-flex items-center gap-1 text-xs px-2.5 py-1 rounded-md bg-primary/10 text-primary font-medium">
@@ -174,6 +175,8 @@ export default function RoomDetailPage() {
           </div>
         </div>
       )}
+
+      <OwnerCard room={room} />
 
       {/* Ubicación */}
       {room.latitude != null && room.longitude != null && (

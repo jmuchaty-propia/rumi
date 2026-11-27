@@ -49,7 +49,7 @@ export function Navbar() {
 
         <div className="hidden sm:flex items-center gap-6">
           <Link href="/habitaciones" className="text-sm text-ink/70 hover:text-ink">
-            Buscar habitación
+            Buscar
           </Link>
           {!loading && account}
           <Link
