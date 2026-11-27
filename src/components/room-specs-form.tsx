@@ -106,17 +106,17 @@ function NumberInput({ value, onChange, placeholder, min, max }: {
 export function RoomSpecsFields({
   value,
   onChange,
-  isAnexo,
+  roomType,
 }: {
   value: RoomSpecsValue;
   onChange: (v: RoomSpecsValue) => void;
-  isAnexo: boolean;
+  roomType: string;
 }) {
   const set = <K extends keyof RoomSpecsValue>(k: K, v: RoomSpecsValue[K]) => onChange({ ...value, [k]: v });
 
   return (
     <>
-      <Section title={isAnexo ? "El anexo" : "La habitación"}>
+      <Section title={roomType === "anexo" ? "El anexo" : roomType === "estudio" ? "El estudio" : "La habitación"}>
         <Field label="Baño">
           <Chips
             options={[

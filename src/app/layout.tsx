@@ -5,9 +5,9 @@ import { Footer } from "@/components/footer";
 import { AuthProvider } from "@/lib/auth";
 
 export const metadata: Metadata = {
-  title: "Rumi — Habitaciones y anexos en Venezuela, directo con el dueño",
+  title: "Rumi — Habitaciones, anexos y estudios en Venezuela, directo con el dueño",
   description:
-    "Habitaciones y anexos en toda Venezuela. Anuncios revisados, trato directo con el dueño y sin comisiones.",
+    "Habitaciones, anexos y estudios en toda Venezuela. Anuncios revisados, trato directo con el dueño y sin comisiones.",
 };
 
 export default function RootLayout({

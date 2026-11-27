@@ -42,7 +42,7 @@ export default function Home() {
           </h1>
           <p className="text-muted text-base sm:text-lg">
             Anuncios revisados uno a uno, sabes quién te alquila antes de escribirle y tratas directo con el
-            dueño. Sin intermediarios ni comisiones. Habitaciones y anexos en toda Venezuela.
+            dueño. Sin intermediarios ni comisiones. Habitaciones, anexos y estudios en toda Venezuela.
           </p>
 
           <form
@@ -167,7 +167,7 @@ export default function Home() {
           <h2 className="text-lg font-bold text-ink">Si buscas habitación</h2>
           <ol className="space-y-3">
             {[
-              [Search, "Busca por zona", "Filtra por precio, baño privado, mascotas, anexos y más."],
+              [Search, "Busca por zona", "Filtra por precio, baño privado, mascotas, anexos, estudios y más."],
               [UserCheck, "Arma tu perfil una vez", "Quién eres, si estudias o trabajas, tus horarios. Así el dueño te conoce."],
               [MessageCircle, "Postúlate y habla directo", "Si encajas, el dueño te escribe por WhatsApp. Sin intermediarios."],
             ].map(([Icon, t, d], i) => {

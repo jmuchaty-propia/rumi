@@ -8,6 +8,7 @@ import { CITIES, FEATURES, GenderPref, ROOM_TYPE_HINTS, RoomType, OccupationType
 import { Chips, Section } from "@/components/form-bits";
 import { useAuth } from "@/lib/auth";
 import { RequireAuth } from "@/components/require-auth";
+import { SITE } from "@/lib/site";
 import { EMPTY_SPECS, RoomSpecsFields, specsToRoom } from "@/components/room-specs-form";
 import { PhotoPicker } from "@/components/photo-picker";
 import { LocationPicker, PickedLocation, approximate } from "@/components/location-picker";
@@ -157,8 +158,14 @@ function Publicar() {
       );
       setPublished(true);
       window.scrollTo(0, 0);
-    } catch {
-      setError("No se pudo publicar. Revisa tu conexión e intenta de nuevo.");
+    } catch (err) {
+      if (String((err as { message?: string })?.message ?? "").includes("limite_anuncios")) {
+        setError(
+          `Ya tienes ${SITE.freeListings} anuncios gratis. Para publicar más, pide el plan profesional en Contacto (tema “Plan profesional”).`
+        );
+      } else {
+        setError("No se pudo publicar. Revisa tu conexión e intenta de nuevo.");
+      }
     } finally {
       setSubmitting(false);
       setProgress("");
@@ -270,9 +277,9 @@ function Publicar() {
                 onChange={(e) => update("room_type", e.target.value)}
                 className={inputCls}
               >
-                <option value="privada">Habitación privada</option>
-                <option value="compartida">Habitación compartida</option>
+                <option value="privada">Habitación</option>
                 <option value="anexo">Anexo</option>
+                <option value="estudio">Estudio</option>
               </select>
             </div>
           </div>
@@ -353,7 +360,7 @@ function Publicar() {
           <LocationPicker city={form.location_city} value={location} onChange={setLocation} />
         </Section>
 
-        <RoomSpecsFields value={specs} onChange={setSpecs} isAnexo={form.room_type === "anexo"} />
+        <RoomSpecsFields value={specs} onChange={setSpecs} roomType={form.room_type} />
 
         {/* 4. Condiciones */}
         <Section n={4} title="Condiciones">

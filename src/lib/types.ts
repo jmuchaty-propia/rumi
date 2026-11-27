@@ -3,7 +3,7 @@ export type OccupationType = "trabajador" | "estudiante" | "otro";
 export type Schedule = "madrugador" | "nocturno" | "flexible";
 export type Lifestyle = "tranquilo" | "social" | "equilibrado";
 export type GenderPref = "cualquiera" | "solo_mujeres" | "solo_hombres";
-export type RoomType = "privada" | "compartida" | "anexo";
+export type RoomType = "privada" | "anexo" | "estudio";
 export type PublisherType = "particular" | "inmobiliaria" | "residencia";
 export type KitchenType = "gas" | "electrica" | "sin_cocina";
 export type AcType = "ninguno" | "individual" | "central";
@@ -13,7 +13,7 @@ export type RoommatesGender = "chicos" | "chicas" | "mixto";
 export const PUBLISHER_LABELS: Record<PublisherType, string> = {
   particular: "Particular",
   inmobiliaria: "Inmobiliaria",
-  residencia: "Residencia",
+  residencia: "Residencia o coliving",
 };
 export const KITCHEN_LABELS: Record<KitchenType, string> = {
   gas: "Cocina a gas",
@@ -38,21 +38,21 @@ export const ROOMMATES_GENDER_LABELS: Record<RoommatesGender, string> = {
 };
 
 export const ROOM_TYPE_LABELS: Record<RoomType, string> = {
-  privada: "Habitación privada",
-  compartida: "Habitación compartida",
+  privada: "Habitación",
   anexo: "Anexo",
+  estudio: "Estudio",
 };
 
 /** Etiqueta corta para tarjetas y chips */
 export const ROOM_TYPE_SHORT: Record<RoomType, string> = {
-  privada: "Privada",
-  compartida: "Compartida",
+  privada: "Habitación",
   anexo: "Anexo",
+  estudio: "Estudio",
 };
 
 export const ROOM_TYPE_HINTS: Record<RoomType, string> = {
-  privada: "Un cuarto solo para ti dentro de una casa o apartamento.",
-  compartida: "Compartes el cuarto con otra persona. Lo más económico.",
+  privada: "Un cuarto solo para ti dentro de una casa o apartamento compartido.",
+  estudio: "Mini apartamento con baño y cocina propios. Puede estar en un edificio tipo coliving con áreas comunes.",
   anexo: "Espacio independiente con entrada propia y normalmente baño y cocina propios.",
 };
 

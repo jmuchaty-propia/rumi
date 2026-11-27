@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronRight, Clock, Eye, EyeOff, LogOut, Plus } from "lucide-react";
+import { Check, ChevronRight, Clock, Eye, EyeOff, Instagram, LogOut, Plus } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
   SentApplication,
@@ -16,6 +16,7 @@ import {
 } from "@/lib/queries";
 import { Profile, RequestStatus, Room, missingProfileFields, profileCompleteness } from "@/lib/types";
 import { readNext } from "@/lib/next-param";
+import { SITE } from "@/lib/site";
 import { AvatarPicker, ProfileFields } from "@/components/form-bits";
 import { RequireAuth } from "@/components/require-auth";
 import { SafeImg } from "@/components/ui";
@@ -253,9 +254,20 @@ function RoomsTab() {
   }
 
   if (!rooms) return <p className="text-sm text-muted">Cargando…</p>;
+  const used = rooms.filter((r) => !r.is_demo).length;
 
   return (
     <div className="space-y-3">
+      {used > 0 && (
+        <p className="text-xs text-muted">
+          {used} de {SITE.freeListings} anuncios gratis.{" "}
+          {used >= SITE.freeListings && (
+            <Link href="/contacto?tema=profesional" className="text-primary underline">
+              ¿Publicas más? Pide el plan profesional
+            </Link>
+          )}
+        </p>
+      )}
       <Link
         href="/publicar"
         className="flex items-center justify-center gap-2 py-2.5 border border-dashed border-primary/40 text-primary text-sm font-medium rounded-xl"
@@ -300,9 +312,19 @@ function RoomsTab() {
               </p>
             )}
             {r.approved && (
-              <button onClick={() => toggle(r)} className="text-xs text-muted hover:text-ink">
-                {r.is_active ? "Pausar anuncio" : "Volver a publicar"}
-              </button>
+              <div className="flex items-center justify-between gap-3">
+                <button onClick={() => toggle(r)} className="text-xs text-muted hover:text-ink">
+                  {r.is_active ? "Pausar anuncio" : "Volver a publicar"}
+                </button>
+                {r.is_active && (
+                  <Link
+                    href={`/contacto?tema=instagram&anuncio=${r.id}`}
+                    className="inline-flex items-center gap-1 text-xs font-medium text-primary"
+                  >
+                    <Instagram size={13} /> Promocionar en Instagram
+                  </Link>
+                )}
+              </div>
             )}
           </div>
         );

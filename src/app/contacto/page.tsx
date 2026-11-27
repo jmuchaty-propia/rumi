@@ -11,7 +11,9 @@ const TOPICS: [string, string][] = [
   ["anuncio", "Un anuncio"],
   ["estafa", "Reportar estafa"],
   ["cuenta", "Mi cuenta o mis datos"],
-  ["alianzas", "Residencias y alianzas"],
+  ["profesional", "Plan profesional (+5 anuncios)"],
+  ["instagram", "Promocionar en Instagram"],
+  ["alianzas", "Residencias y colivings"],
 ];
 
 export default function ContactoPage() {
@@ -20,6 +22,25 @@ export default function ContactoPage() {
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    const q = new URLSearchParams(window.location.search);
+    const tema = q.get("tema");
+    const anuncio = q.get("anuncio");
+    if (tema && TOPICS.some(([k]) => k === tema)) {
+      setForm((f) => ({
+        ...f,
+        topic: tema,
+        message:
+          f.message ||
+          (tema === "instagram" && anuncio
+            ? `Quiero promocionar mi anuncio en el Instagram de Rumi: ${window.location.origin}/habitacion/${anuncio}`
+            : tema === "profesional"
+            ? "Quiero publicar más de 5 anuncios. Tengo … habitaciones/estudios en …"
+            : ""),
+      }));
+    }
+  }, []);
 
   useEffect(() => {
     setForm((f) => ({

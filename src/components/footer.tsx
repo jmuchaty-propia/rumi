@@ -35,7 +35,7 @@ export function Footer() {
         <div className="col-span-2 sm:col-span-1 space-y-2">
           <p className="text-lg font-extrabold text-ink">rumi</p>
           <p className="text-sm text-muted">
-            Habitaciones y anexos en toda {SITE.country}. Anuncios revisados, trato directo y sin comisiones.
+            Habitaciones, anexos y estudios en toda {SITE.country}. Anuncios revisados, trato directo y sin comisiones.
           </p>
         </div>
         {COLS.map((c) => (

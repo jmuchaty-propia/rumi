@@ -13,7 +13,7 @@ import {
 /** Línea resumen bajo el precio: "Privada · Baño privado · 3 en casa · No se puede fumar" */
 export function quickFacts(r: Room): string[] {
   return [
-    r.room_type === "anexo" ? "Anexo independiente" : r.private_bathroom ? "Baño privado" : "Baño compartido",
+    r.room_type === "anexo" ? "Anexo independiente" : r.room_type === "estudio" ? "Estudio independiente" : r.private_bathroom ? "Baño privado" : "Baño compartido",
     r.roommates != null && (r.roommates === 0 ? "Vivirías solo/a" : `${r.roommates} en casa`),
     r.gender_pref === "solo_mujeres" ? "Solo chicas" : r.gender_pref === "solo_hombres" ? "Solo chicos" : "Chicos/as",
     r.smoking_allowed ? "Se puede fumar" : "No se puede fumar",
@@ -105,10 +105,9 @@ export function RoomSpecs({ room: r }: { room: Room }) {
         </ul>
       </Block>
 
-      <Block title={r.room_type === "anexo" ? "Características del anexo" : "Características de la habitación"}>
+      <Block title={r.room_type === "anexo" ? "Características del anexo" : r.room_type === "estudio" ? "Características del estudio" : "Características de la habitación"}>
         <Bullets
           items={[
-            r.room_type === "compartida" && "Habitación compartida",
             r.private_bathroom ? "Baño privado" : "Baño compartido",
             r.furnished ? "Amueblada" : "Sin amueblar",
             r.bed_type && BED_LABELS[r.bed_type],

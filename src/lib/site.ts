@@ -6,4 +6,6 @@ export const SITE = {
   country: "Venezuela",
   legalUpdated: "27 de noviembre de 2026",
   year: 2026,
+  /** Anuncios activos gratis por cuenta; desde el siguiente, plan profesional */
+  freeListings: 5,
 };
