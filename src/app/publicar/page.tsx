@@ -8,6 +8,7 @@ import { CITIES, FEATURES, GenderPref, ROOM_TYPE_HINTS, RoomType, OccupationType
 import { Chips, Section } from "@/components/form-bits";
 import { useAuth } from "@/lib/auth";
 import { RequireAuth } from "@/components/require-auth";
+import { EMPTY_SPECS, RoomSpecsFields, specsToRoom } from "@/components/room-specs-form";
 import { PhotoPicker } from "@/components/photo-picker";
 import { LocationPicker, PickedLocation, approximate } from "@/components/location-picker";
 
@@ -84,6 +85,7 @@ function Publicar() {
   const [minStay, setMinStay] = useState("3");
   const [deposit, setDeposit] = useState(1);
   const [advance, setAdvance] = useState(1);
+  const [specs, setSpecs] = useState(EMPTY_SPECS);
 
   const inputCls =
     "w-full border border-gray-200 rounded-lg px-3 py-2.5 text-base sm:text-sm bg-white text-ink placeholder-muted/60 " +
@@ -98,6 +100,12 @@ function Publicar() {
     if (!user) return;
     if (roomPhotos.length === 0) {
       setError("Agrega al menos una foto de la habitación — los anuncios con fotos reciben muchos más mensajes.");
+      return;
+    }
+    const ageMin = Number(specs.age_min) || null;
+    const ageMax = Number(specs.age_max) || null;
+    if (ageMin && ageMax && ageMin > ageMax) {
+      setError("Revisa la edad: el mínimo es mayor que el máximo.");
       return;
     }
     if (!location) {
@@ -127,6 +135,7 @@ function Publicar() {
       await createRoom(
         {
         ...form,
+        ...specsToRoom(specs),
         price: Number(form.price),
         currency: "USD",
         room_type: form.room_type as RoomType,
@@ -276,7 +285,7 @@ function Publicar() {
             </label>
             <div className="grid grid-cols-2 gap-2">
               {[
-                ...FEATURES,
+                ...FEATURES.filter((f) => f.key !== "private_bathroom" && f.key !== "has_ac"),
                 { key: "owner_direct", label: "Soy el dueño" },
               ].map(({ key, label }) => {
                 const on = form[key as keyof typeof form] as boolean;
@@ -343,6 +352,8 @@ function Publicar() {
           </div>
           <LocationPicker city={form.location_city} value={location} onChange={setLocation} />
         </Section>
+
+        <RoomSpecsFields value={specs} onChange={setSpecs} isAnexo={form.room_type === "anexo"} />
 
         {/* 4. Condiciones */}
         <Section n={4} title="Condiciones">

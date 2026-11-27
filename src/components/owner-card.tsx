@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ShieldCheck, TriangleAlert } from "lucide-react";
 import { OwnerCard as Owner, getRoomOwner } from "@/lib/queries";
-import { Room } from "@/lib/types";
+import { PUBLISHER_LABELS, Room } from "@/lib/types";
 import { SafeImg } from "./ui";
 
 /** Quién publica + consejos para no caer en estafas */
@@ -29,10 +29,19 @@ export function OwnerCard({ room }: { room: Room }) {
           className="w-12 h-12 rounded-full object-cover shrink-0"
         />
         <div className="min-w-0">
-          <p className="text-xs text-muted">Publicado por</p>
-          <p className="font-semibold text-ink">
-            {room.is_demo ? "Anuncio de ejemplo" : owner?.name?.trim() || "Anunciante de Rumi"}
+          <p className="text-xs text-muted">
+            Publicado por · {PUBLISHER_LABELS[room.publisher_type ?? "particular"]}
           </p>
+          <p className="font-semibold text-ink">
+            {room.publisher_type !== "particular" && room.agency_name
+              ? room.agency_name
+              : room.is_demo
+              ? "Anuncio de ejemplo"
+              : owner?.name?.trim() || "Anunciante de Rumi"}
+          </p>
+          {room.publisher_type !== "particular" && room.agency_name && owner?.name && (
+            <p className="text-xs text-muted">Te atiende {owner.name.trim()}</p>
+          )}
           {since && <p className="text-xs text-muted">En Rumi desde {since}</p>}
         </div>
       </div>

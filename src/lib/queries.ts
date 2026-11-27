@@ -8,7 +8,10 @@ const ROOM_COLS =
   "private_bathroom,furnished,has_washer,has_parking,has_planta,has_agua,has_wifi,has_ac," +
   "accepts_crypto,owner_direct,includes_services,verified,is_demo," +
   "smoking_allowed,pets_allowed,allowed_occupations,min_stay_months,deposit_months,advance_months," +
-  "is_active,approved,owner_id,created_at";
+  "is_active,approved,owner_id,created_at," +
+  "owner_lives_in,publisher_type,agency_name,kitchen_type,kitchen_equipped,ac_type,bed_type," +
+  "home_size_m2,home_bedrooms,home_bathrooms,roommates,roommates_gender," +
+  "couples_allowed,visits_allowed,age_min,age_max";
 
 export type NewRoom = Omit<
   Room,

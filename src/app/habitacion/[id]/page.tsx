@@ -6,14 +6,13 @@ import { Room } from "@/lib/types";
 import { useParams } from "next/navigation";
 import { PhotoGallery } from "@/components/photo-gallery";
 import { RoomLocationMap } from "@/components/room-location-map";
-import { RoomConditions } from "@/components/conditions";
+import { RoomSpecs, quickFacts } from "@/components/room-specs";
 import { OwnerCard } from "@/components/owner-card";
 import Link from "next/link";
-import { FEATURES, ROOM_TYPE_LABELS } from "@/lib/types";
+import { ROOM_TYPE_LABELS } from "@/lib/types";
 import {
   ArrowLeft,
   ShieldCheck,
-  Check,
   MapPin,
   Lock,
   Calendar,
@@ -51,7 +50,6 @@ export default function RoomDetailPage() {
   }
 
 
-  const services = FEATURES.filter((f) => room[f.key]).map((f) => ({ label: f.label, active: true }));
 
   return (
     <div className="max-w-2xl mx-auto px-4 py-6 space-y-5">
@@ -99,6 +97,8 @@ export default function RoomDetailPage() {
           )}
         </div>
 
+        <p className="text-sm text-ink/80">{quickFacts(room).join(" · ")}</p>
+
         {/* Badges */}
         <div className="flex flex-wrap gap-2">
           <span className="text-xs px-2.5 py-1 rounded-md bg-primary-light/40 text-primary-dark font-medium">
@@ -125,37 +125,11 @@ export default function RoomDetailPage() {
 
       {/* Description */}
       <div>
-        <h2 className="text-sm font-semibold text-ink mb-1.5">Descripción</h2>
-        <p className="text-sm text-ink/70 leading-relaxed">{room.description}</p>
+        <h2 className="text-base font-semibold text-ink mb-1.5">Comentario del anunciante</h2>
+        <p className="text-sm text-ink/70 leading-relaxed whitespace-pre-line">{room.description}</p>
       </div>
 
-      {/* Condiciones */}
-      <div>
-        <h2 className="text-sm font-semibold text-ink mb-2">Condiciones</h2>
-        <RoomConditions room={room} />
-      </div>
-
-      {/* Características */}
-      {services.length > 0 && (
-      <div>
-        <h2 className="text-sm font-semibold text-ink mb-2">Características</h2>
-        <div className="grid grid-cols-2 gap-2">
-          {services.map(({ label, active }) => (
-            <div
-              key={label}
-              className={`flex items-center gap-2 text-sm px-3 py-2 rounded-lg ${
-                active
-                  ? "bg-primary/5 text-primary"
-                  : "bg-gray-50 text-ink/30 line-through"
-              }`}
-            >
-              <Check size={16} />
-              {label}
-            </div>
-          ))}
-        </div>
-      </div>
-      )}
+      <RoomSpecs room={room} />
 
       {/* La casa */}
       {room.home_photos?.length > 0 && (

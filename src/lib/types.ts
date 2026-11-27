@@ -4,6 +4,38 @@ export type Schedule = "madrugador" | "nocturno" | "flexible";
 export type Lifestyle = "tranquilo" | "social" | "equilibrado";
 export type GenderPref = "cualquiera" | "solo_mujeres" | "solo_hombres";
 export type RoomType = "privada" | "compartida" | "anexo";
+export type PublisherType = "particular" | "inmobiliaria" | "residencia";
+export type KitchenType = "gas" | "electrica" | "sin_cocina";
+export type AcType = "ninguno" | "individual" | "central";
+export type BedType = "individual" | "matrimonial" | "queen" | "litera";
+export type RoommatesGender = "chicos" | "chicas" | "mixto";
+
+export const PUBLISHER_LABELS: Record<PublisherType, string> = {
+  particular: "Particular",
+  inmobiliaria: "Inmobiliaria",
+  residencia: "Residencia",
+};
+export const KITCHEN_LABELS: Record<KitchenType, string> = {
+  gas: "Cocina a gas",
+  electrica: "Cocina eléctrica",
+  sin_cocina: "Sin acceso a cocina",
+};
+export const AC_LABELS: Record<AcType, string> = {
+  ninguno: "Sin aire acondicionado",
+  individual: "Aire acondicionado en la habitación",
+  central: "Aire acondicionado central",
+};
+export const BED_LABELS: Record<BedType, string> = {
+  individual: "Cama individual",
+  matrimonial: "Cama matrimonial",
+  queen: "Cama queen",
+  litera: "Litera",
+};
+export const ROOMMATES_GENDER_LABELS: Record<RoommatesGender, string> = {
+  chicos: "Chicos",
+  chicas: "Chicas",
+  mixto: "Chicos y chicas",
+};
 
 export const ROOM_TYPE_LABELS: Record<RoomType, string> = {
   privada: "Habitación privada",
@@ -64,6 +96,25 @@ export interface Room {
   min_stay_months: number | null;
   deposit_months: number;
   advance_months: number;
+  // Vivienda y habitación (estilo ficha Idealista)
+  owner_lives_in: boolean;
+  publisher_type: PublisherType;
+  agency_name: string | null;
+  kitchen_type: KitchenType | null;
+  kitchen_equipped: boolean;
+  ac_type: AcType;
+  bed_type: BedType | null;
+  home_size_m2: number | null;
+  home_bedrooms: number | null;
+  home_bathrooms: number | null;
+  /** Personas que viven hoy en la casa (sin contar a quien llega) */
+  roommates: number | null;
+  roommates_gender: RoommatesGender | null;
+  // Normas
+  couples_allowed: boolean;
+  visits_allowed: boolean;
+  age_min: number | null;
+  age_max: number | null;
   /** Anuncio de ejemplo (no contactable) */
   is_demo: boolean;
   is_active: boolean;
@@ -243,10 +294,13 @@ export function conditionMismatches(
   room: Pick<
     Room,
     "smoking_allowed" | "pets_allowed" | "allowed_occupations" | "min_stay_months" | "gender_pref"
-  >,
-  p: Partial<Pick<Profile, "smoker" | "has_pets" | "occupation_type" | "stay_months" | "gender">>
+  > &
+    Partial<Pick<Room, "age_min" | "age_max">>,
+  p: Partial<Pick<Profile, "smoker" | "has_pets" | "occupation_type" | "stay_months" | "gender" | "age">>
 ): string[] {
   const out: string[] = [];
+  if (p.age && ((room.age_min && p.age < room.age_min) || (room.age_max && p.age > room.age_max)))
+    out.push(`Edad ${room.age_min ?? 18}–${room.age_max ?? 99}`);
   if (!room.smoking_allowed && p.smoker) out.push("Solo no fumadores");
   if (!room.pets_allowed && p.has_pets) out.push("No se aceptan mascotas");
   if (
