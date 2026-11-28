@@ -41,8 +41,8 @@ export default function Home() {
             <span className="text-primary">con gente de verdad</span>
           </h1>
           <p className="text-muted text-base sm:text-lg">
-            Anuncios revisados uno a uno, sabes quién te alquila antes de escribirle y tratas directo con el
-            dueño. Sin intermediarios ni comisiones. Habitaciones, anexos y estudios en toda Venezuela.
+            Anuncios revisados uno a uno, sabes quién publica antes de escribirle y hablas directo con esa
+            persona. Rumi no cobra comisión. Habitaciones, anexos y estudios en toda Venezuela.
           </p>
 
           <form
@@ -122,12 +122,12 @@ export default function Home() {
             {
               icon: UserCheck,
               t: "Sabes quién te alquila",
-              d: "Ves quién publica antes de postularte, y el dueño ve tu perfil antes de escribirte.",
+              d: "Ves quién publica (particular, residencia o coliving) y esa persona ve tu perfil antes de escribirte.",
             },
             {
               icon: Handshake,
-              t: "Directo, sin comisiones",
-              d: "Ni intermediarios ni cobros extra. Publicar y postularte es gratis.",
+              t: "Sin comisiones de Rumi",
+              d: "Publicar y postularte es gratis, y Rumi no se queda con nada del alquiler.",
             },
             {
               icon: Wallet,
@@ -168,8 +168,8 @@ export default function Home() {
           <ol className="space-y-3">
             {[
               [Search, "Busca por zona", "Filtra por precio, baño privado, mascotas, anexos, estudios y más."],
-              [UserCheck, "Arma tu perfil una vez", "Quién eres, si estudias o trabajas, tus horarios. Así el dueño te conoce."],
-              [MessageCircle, "Postúlate y habla directo", "Si encajas, el dueño te escribe por WhatsApp. Sin intermediarios."],
+              [UserCheck, "Arma tu perfil una vez", "Quién eres, si estudias o trabajas, tus horarios. Así quien publica te conoce."],
+              [MessageCircle, "Postúlate y habla directo", "Si encajas, quien publica te escribe por WhatsApp."],
             ].map(([Icon, t, d], i) => {
               const I = Icon as typeof Search;
               return (

@@ -179,7 +179,7 @@ function ProfileTab() {
 
 const STATUS_UI: Record<RequestStatus, { label: string; cls: string }> = {
   pendiente: { label: "Enviada", cls: "bg-gray-100 text-ink/70" },
-  aceptada: { label: "El dueño te contactará", cls: "bg-emerald-50 text-emerald-700" },
+  aceptada: { label: "Te contactarán por WhatsApp", cls: "bg-emerald-50 text-emerald-700" },
   rechazada: { label: "No seleccionada", cls: "bg-gray-50 text-muted" },
 };
 

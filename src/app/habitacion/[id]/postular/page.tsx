@@ -87,7 +87,7 @@ function Postular() {
         </div>
         <h1 className="text-xl font-bold text-ink">{sent ? "Postulación enviada" : "Ya te postulaste"}</h1>
         <p className="text-muted text-sm">
-          El dueño de <b>{room.title}</b> verá tu perfil. Si le interesa, te escribirá por WhatsApp. Puedes
+          Quien publica <b>{room.title}</b> verá tu perfil. Si le interesa, te escribirá por WhatsApp. Puedes
           seguir el estado en tu cuenta.
         </p>
         <div className="flex justify-center gap-4 text-sm font-medium">
@@ -121,7 +121,7 @@ function Postular() {
       </div>
 
       <details className="bg-white border border-gray-100 rounded-xl p-4">
-        <summary className="text-sm font-semibold text-ink cursor-pointer">Condiciones del dueño</summary>
+        <summary className="text-sm font-semibold text-ink cursor-pointer">Condiciones del anuncio</summary>
         <div className="mt-3">
           <RoomConditions room={room} />
         </div>
@@ -148,7 +148,7 @@ function Postular() {
         <form onSubmit={submit} className="space-y-5">
           <div className="bg-white border border-gray-100 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-semibold text-muted uppercase tracking-wide">Así te verá el dueño</p>
+              <p className="text-xs font-semibold text-muted uppercase tracking-wide">Así te verá quien publica</p>
               <Link
                 href={`/cuenta?tab=perfil&next=${encodeURIComponent(`/habitacion/${room.id}/postular`)}`}
                 className="inline-flex items-center gap-1 text-xs text-primary"
@@ -160,7 +160,7 @@ function Postular() {
           </div>
 
           <div>
-            <label className="text-sm font-medium text-ink">Mensaje para el dueño</label>
+            <label className="text-sm font-medium text-ink">Mensaje para quien publica</label>
             <textarea
               rows={3}
               required
@@ -185,7 +185,7 @@ function Postular() {
 
           {error && <p className="text-sm text-red-600">{error}</p>}
           <p className="text-xs text-muted">
-            Tu WhatsApp solo lo verá el dueño de esta habitación.
+            Tu WhatsApp solo lo verá quien publica esta habitación.
           </p>
           <button
             type="submit"

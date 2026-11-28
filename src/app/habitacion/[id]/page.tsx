@@ -175,7 +175,7 @@ export default function RoomDetailPage() {
           {!room.location_exact && (
             <p className="text-xs text-muted mt-1.5 inline-flex items-center gap-1">
               <Lock size={12} />
-              Ubicación aproximada. La dirección exacta te la da el dueño por WhatsApp.
+              Ubicación aproximada. La dirección exacta te la dan por WhatsApp.
             </p>
           )}
         </div>
@@ -191,7 +191,7 @@ export default function RoomDetailPage() {
           {room.is_demo ? "Ver cómo es postularse" : "Postularme"}
         </Link>
         <p className="text-center text-xs text-muted mt-1.5 bg-surface/90 rounded">
-          El dueño ve tu perfil y te escribe por WhatsApp si le interesa.
+          Quien publica ve tu perfil y te escribe por WhatsApp si le interesa.
         </p>
       </div>
     </div>

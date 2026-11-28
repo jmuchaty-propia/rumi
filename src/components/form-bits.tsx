@@ -178,7 +178,7 @@ export function ProfileFields({ value, onChange }: { value: Profile; onChange: (
         <Field label="Eres">
           <Chips options={GENDER_LABELS} value={value.gender} onChange={(v) => set("gender", v)} />
         </Field>
-        <Field label="WhatsApp (con código de país)" hint="🔒 No es público. Solo lo ve el dueño de la habitación a la que te postulas.">
+        <Field label="WhatsApp (con código de país)" hint="🔒 No es público. Solo lo ve quien publica la habitación a la que te postulas.">
           <input
             type="tel"
             autoComplete="tel"
@@ -323,7 +323,7 @@ export function ProfileFields({ value, onChange }: { value: Profile; onChange: (
             className={inputCls}
           />
         </Field>
-        <Field label="Preséntate" hint="Lo lee el dueño antes de escribirte. 2 o 3 frases bastan." optional>
+        <Field label="Preséntate" hint="Lo lee quien publica antes de escribirte. 2 o 3 frases bastan." optional>
           <textarea
             rows={4}
             value={value.bio}
