@@ -36,7 +36,7 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 ## Pendiente
 - Dominio (favorito: rumive.com, tras la búsqueda en el SAPI) + correo propio (Resend/Brevo) como SMTP en Supabase: sin esto, la confirmación por correo solo llega a miembros del equipo de Supabase.
 - Verificación de la app en Google (para que no muestre el dominio de Supabase).
-- Aviso al anunciante cuando recibe una postulación.
+- Aviso al anunciante cuando recibe una postulación: en la web ya sale un contador rojo en la barra. El correo (migración 0009 + Edge Function `supabase/functions/notify-application`) está escrito pero apagado: falta desplegar la función, poner `NOTIFY_SECRET`/`RESEND_API_KEY`/`MAIL_FROM` y los dos secretos en Vault (ver comentarios de ambos archivos). Depende del dominio.
 - Fotos reales en los anuncios de ejemplo.
 - Inventario real: 25+ habitaciones en Caracas antes del lanzamiento público.
 

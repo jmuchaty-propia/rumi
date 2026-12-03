@@ -165,6 +165,16 @@ export async function getPendingCounts(roomIds: string[]): Promise<Record<string
   return out;
 }
 
+/** Postulaciones sin responder en todos los anuncios de quien publica (para el aviso de la barra) */
+export async function getMyPendingTotal(uid: string): Promise<number> {
+  const { count } = await supabase
+    .from("applications")
+    .select("id,rooms!inner(owner_id)", { count: "exact", head: true })
+    .eq("rooms.owner_id", uid)
+    .eq("status", "pendiente");
+  return count ?? 0;
+}
+
 export async function setApplicationStatus(id: string, status: string) {
   const { error } = await supabase.from("applications").update({ status }).eq("id", id);
   if (error) throw error;

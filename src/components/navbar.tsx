@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
 import { Menu, User, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
+import { getMyPendingTotal } from "@/lib/queries";
 import { SafeImg } from "./ui";
 
 export function Logo() {
@@ -24,17 +26,51 @@ export function Navbar() {
   const [open, setOpen] = useState(false);
   const { user, profile, loading } = useAuth();
   const close = () => setOpen(false);
+  const pathname = usePathname();
+  const [pending, setPending] = useState(0);
+
+  // Aviso de postulaciones nuevas: se recalcula al cambiar de página
+  useEffect(() => {
+    if (!user) {
+      setPending(0);
+      return;
+    }
+    let active = true;
+    getMyPendingTotal(user.id)
+      .then((n) => {
+        if (active) setPending(n);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [user, pathname]);
 
   const account = user ? (
     <Link href="/cuenta" onClick={close} className="flex items-center gap-2 text-sm text-ink/80 hover:text-ink">
-      {profile?.avatar_url ? (
-        <SafeImg src={profile.avatar_url} alt="" fallbackIcon={false} className="w-8 h-8 rounded-full object-cover" />
-      ) : (
-        <span className="w-8 h-8 rounded-full bg-rumi-soft flex items-center justify-center text-primary">
-          <User size={16} />
+      <span className="relative shrink-0">
+        {profile?.avatar_url ? (
+          <SafeImg src={profile.avatar_url} alt="" fallbackIcon={false} className="w-8 h-8 rounded-full object-cover" />
+        ) : (
+          <span className="w-8 h-8 rounded-full bg-rumi-soft flex items-center justify-center text-primary">
+            <User size={16} />
+          </span>
+        )}
+        {pending > 0 && (
+          <span
+            className="absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[11px] font-bold leading-[18px] text-center"
+            aria-label={pending === 1 ? "1 postulación nueva" : `${pending} postulaciones nuevas`}
+          >
+            {pending > 9 ? "9+" : pending}
+          </span>
+        )}
+      </span>
+      <span className="sm:hidden lg:inline">{profile?.name || "Mi cuenta"}</span>
+      {pending > 0 && (
+        <span className="sm:hidden text-xs font-medium text-red-600">
+          {pending === 1 ? "1 postulación nueva" : `${pending} postulaciones nuevas`}
         </span>
       )}
-      <span className="sm:hidden lg:inline">{profile?.name || "Mi cuenta"}</span>
     </Link>
   ) : (
     <Link href="/entrar" onClick={close} className="text-sm font-medium text-ink/80 hover:text-ink">
@@ -60,8 +96,9 @@ export function Navbar() {
           </Link>
         </div>
 
-        <button onClick={() => setOpen(!open)} className="sm:hidden p-2 text-ink/70" aria-label="Menú">
+        <button onClick={() => setOpen(!open)} className="sm:hidden p-2 text-ink/70 relative" aria-label="Menú">
           {open ? <X size={20} /> : <Menu size={20} />}
+          {!open && pending > 0 && <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-500" />}
         </button>
       </div>
 
