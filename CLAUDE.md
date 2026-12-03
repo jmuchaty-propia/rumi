@@ -21,6 +21,7 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 - Supabase (proyecto `tukspnosednulwcbqcph`, solo Rumi; lo de Propia está archivado en el esquema `propia_archive`).
   - Auth: correo + contraseña (con confirmación por correo) y Google. Site URL = la web de Rumi.
   - Env en Vercel: `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_ANON_KEY` (next.config.mjs las mapea a `NEXT_PUBLIC_*`).
+- IA: botón "Escribir con IA" en `/publicar` → `src/app/api/redactar/route.ts` (Claude Haiku 5.5, solo con sesión iniciada). Necesita `ANTHROPIC_API_KEY` en Vercel (y en `.env.local` para probar en local); sin ella el botón muestra "no está activada".
 - Seguridad: RLS + permisos por columna. `rooms.phone`/`owner_token` no se exponen; perfiles solo los ve su dueño y quien recibe su postulación (funciones en el esquema `private`).
 
 ## Estructura

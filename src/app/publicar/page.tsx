@@ -1,9 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { ArrowLeft, Check, Clock } from "lucide-react";
+import { ArrowLeft, Check, Clock, Loader2, Sparkles } from "lucide-react";
 import Link from "next/link";
 import { createRoom, uploadPhoto } from "@/lib/queries";
+import { draftListing } from "@/lib/ai-draft";
 import { CITIES, FEATURES, GenderPref, ROOM_TYPE_HINTS, RoomType, OccupationType, STAY_OPTIONS, moveInCost } from "@/lib/types";
 import { Chips, Section } from "@/components/form-bits";
 import { useAuth } from "@/lib/auth";
@@ -87,6 +88,28 @@ function Publicar() {
   const [deposit, setDeposit] = useState(1);
   const [advance, setAdvance] = useState(1);
   const [specs, setSpecs] = useState(EMPTY_SPECS);
+  // Redactar con IA
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiError, setAiError] = useState("");
+
+  async function writeWithAi() {
+    if (form.title.trim() || form.description.trim().length > 200) {
+      if (!confirm("La IA va a reemplazar el título y la descripción que escribiste. ¿Seguimos?")) return;
+    }
+    setAiLoading(true);
+    setAiError("");
+    try {
+      const draft = await draftListing(
+        { form, specs, noSmokers, petsAllowed, occupations, minStay, deposit, advance },
+        form.description,
+      );
+      setForm((prev) => ({ ...prev, title: draft.title, description: draft.description }));
+    } catch (err) {
+      setAiError(err instanceof Error ? err.message : "No se pudo redactar ahora.");
+    } finally {
+      setAiLoading(false);
+    }
+  }
 
   const inputCls =
     "w-full border border-gray-200 rounded-lg px-3 py-2.5 text-base sm:text-sm bg-white text-ink placeholder-muted/60 " +
@@ -254,6 +277,22 @@ function Publicar() {
               onChange={(e) => update("description", e.target.value)}
               className={inputCls + " resize-none"}
             />
+            <div className="mt-2 rounded-lg bg-rumi-soft/60 p-3">
+              <button
+                type="button"
+                onClick={writeWithAi}
+                disabled={aiLoading}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-primary hover:text-primary-dark disabled:opacity-60"
+              >
+                {aiLoading ? <Loader2 size={16} className="animate-spin" /> : <Sparkles size={16} />}
+                {aiLoading ? "Escribiendo…" : "Escribir título y descripción con IA"}
+              </button>
+              <p className="text-xs text-ink/60 mt-1">
+                Usa lo que marques en el formulario (precio, ubicación, características, condiciones) y tus notas en
+                la descripción. Mejor si lo pulsas al final. Revisa el texto antes de publicar.
+              </p>
+              {aiError && <p className="text-xs text-red-600 mt-1">{aiError}</p>}
+            </div>
           </div>
 
           <div className="grid grid-cols-2 gap-3">
