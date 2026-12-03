@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, ChevronRight, Clock, Eye, EyeOff, Instagram, LogOut, Plus } from "lucide-react";
+import { Check, ChevronRight, Clock, Eye, EyeOff, Instagram, LogOut, Plus, XCircle } from "lucide-react";
 import { useAuth } from "@/lib/auth";
 import {
   SentApplication,
@@ -278,7 +278,9 @@ function RoomsTab() {
         <p className="text-center text-sm text-ink/60 py-6">Aún no has publicado ninguna habitación.</p>
       )}
       {rooms.map((r) => {
-        const status = !r.approved
+        const status = r.rejected_reason
+          ? { label: "No publicado", cls: "bg-red-50 text-red-700", icon: XCircle }
+          : !r.approved
           ? { label: "En revisión", cls: "bg-amber-50 text-amber-800", icon: Clock }
           : r.is_active
           ? { label: "Publicado", cls: "bg-emerald-50 text-emerald-700", icon: Eye }
@@ -306,7 +308,16 @@ function RoomsTab() {
                 <ChevronRight size={18} className="text-muted ml-auto" />
               </div>
             </Link>
-            {!r.approved && (
+            {r.rejected_reason && (
+              <p className="text-xs text-red-700">
+                Motivo: {r.rejected_reason}. Si crees que es un error,{" "}
+                <Link href="/contacto" className="underline">
+                  escríbenos
+                </Link>
+                .
+              </p>
+            )}
+            {!r.approved && !r.rejected_reason && (
               <p className="text-xs text-muted">
                 Revisamos cada anuncio antes de publicarlo para evitar estafas. Suele tardar menos de 24 horas.
               </p>

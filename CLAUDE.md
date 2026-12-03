@@ -12,7 +12,7 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 - No hay habitaciones compartidas (descartado). Tipos: `privada` (Habitación), `anexo`, `estudio`.
 - Estancia mínima: 3, 6 o 12 meses (no existe 1 mes).
 - Contacto privado: los teléfonos nunca son públicos. Quien busca se **postula** con su perfil; quien publica ve el perfil y escribe por WhatsApp.
-- Anuncios nuevos entran **en revisión** (`approved = false`) y se aprueban a mano en Supabase.
+- Anuncios nuevos entran **en revisión** (`approved = false`) y se aprueban en el panel `/admin`.
 - 5 anuncios gratis por cuenta (trigger `private.enforce_free_listings`); más → plan profesional (`private.listing_plans`, alta manual).
 - Monetización prevista (manual por ahora): plan profesional y promoción en Instagram vía formulario de contacto.
 
@@ -28,11 +28,12 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 - `src/lib/types.ts` — tipos, etiquetas (ROOM_TYPE_LABELS, FEATURES, BUILDING_AMENITIES…) y reglas (`conditionMismatches`, `missingProfileFields`).
 - `src/lib/queries.ts` — todas las llamadas a Supabase. Si añades columnas a `rooms`, súmalas a `ROOM_COLS` y concede `GRANT SELECT (col)` a anon/authenticated.
 - `src/lib/auth.tsx` — sesión y perfil (`useAuth`). `RequireAuth` protege páginas.
-- Páginas: `/` portada, `/habitaciones` búsqueda con filtros, `/habitacion/[id]` ficha (estilo Idealista), `/habitacion/[id]/postular`, `/publicar`, `/cuenta` (perfil, postulaciones, anuncios), `/cuenta/anuncio/[id]` (postulaciones recibidas), `/entrar`, legales y `/contacto`.
+- Páginas: `/` portada, `/habitaciones` búsqueda con filtros, `/habitacion/[id]` ficha (estilo Idealista), `/habitacion/[id]/postular`, `/publicar`, `/cuenta` (perfil, postulaciones, anuncios), `/cuenta/anuncio/[id]` (postulaciones recibidas), `/admin` (panel privado), `/entrar`, legales y `/contacto`.
 - `supabase/migrations/` — numeradas; cada cambio de esquema = un archivo nuevo. `supabase/demo_v2.sql` — anuncios de ejemplo (`is_demo = true`).
 
-## Tablas para revisar a mano
-`rooms` (aprobar con `approved = true`), `room_reports`, `contact_messages`.
+## Revisión (panel /admin)
+- `/admin` (solo cuentas en `private.admins`; alta a mano con `INSERT INTO private.admins (user_id, note) …`): aprobar o rechazar anuncios (el motivo va a `rooms.rejected_reason` y lo ve quien publica en `/cuenta`), denuncias (`room_reports`, "Retirar anuncio") y mensajes de `contact_messages`.
+- Las acciones pasan por funciones `public.admin_review_room` / `public.admin_mark_done`, que comprueban `private.is_admin()` (migración 0010).
 
 ## Pendiente
 - Dominio (favorito: rumive.com, tras la búsqueda en el SAPI) + correo propio (Resend/Brevo) como SMTP en Supabase: sin esto, la confirmación por correo solo llega a miembros del equipo de Supabase.

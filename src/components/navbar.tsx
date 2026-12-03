@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { Menu, User, X } from "lucide-react";
 import { useAuth } from "@/lib/auth";
-import { getMyPendingTotal } from "@/lib/queries";
+import { amIAdmin, getMyPendingTotal } from "@/lib/queries";
 import { SafeImg } from "./ui";
 
 export function Logo() {
@@ -28,6 +28,7 @@ export function Navbar() {
   const close = () => setOpen(false);
   const pathname = usePathname();
   const [pending, setPending] = useState(0);
+  const [isAdmin, setIsAdmin] = useState(false);
 
   // Aviso de postulaciones nuevas: se recalcula al cambiar de página
   useEffect(() => {
@@ -45,6 +46,23 @@ export function Navbar() {
       active = false;
     };
   }, [user, pathname]);
+
+  // Enlace al panel solo para el equipo de Rumi
+  useEffect(() => {
+    if (!user) {
+      setIsAdmin(false);
+      return;
+    }
+    amIAdmin()
+      .then(setIsAdmin)
+      .catch(() => setIsAdmin(false));
+  }, [user]);
+
+  const adminLink = isAdmin ? (
+    <Link href="/admin" onClick={close} className="text-sm text-ink/70 hover:text-ink">
+      Panel
+    </Link>
+  ) : null;
 
   const account = user ? (
     <Link href="/cuenta" onClick={close} className="flex items-center gap-2 text-sm text-ink/80 hover:text-ink">
@@ -87,6 +105,7 @@ export function Navbar() {
           <Link href="/habitaciones" className="text-sm text-ink/70 hover:text-ink">
             Buscar
           </Link>
+          {adminLink}
           {!loading && account}
           <Link
             href="/publicar"
@@ -110,6 +129,7 @@ export function Navbar() {
           <Link href="/publicar" className="block py-1 text-sm font-medium text-primary" onClick={close}>
             Publicar gratis
           </Link>
+          {isAdmin && <div className="py-1">{adminLink}</div>}
           <div className="pt-2 border-t border-gray-100">{!loading && account}</div>
         </div>
       )}

@@ -123,6 +123,8 @@ export interface Room {
   is_active: boolean;
   /** Revisado por Rumi antes de salir en la búsqueda */
   approved: boolean;
+  /** Si Rumi rechazó o retiró el anuncio, el motivo (lo ve quien publica) */
+  rejected_reason: string | null;
   owner_id: string | null;
   created_at: string;
 }

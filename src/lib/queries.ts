@@ -8,14 +8,14 @@ const ROOM_COLS =
   "private_bathroom,furnished,has_washer,has_parking,has_planta,has_agua,has_wifi,has_ac," +
   "accepts_crypto,owner_direct,includes_services,verified,is_demo," +
   "smoking_allowed,pets_allowed,allowed_occupations,min_stay_months,deposit_months,advance_months," +
-  "is_active,approved,owner_id,created_at," +
+  "is_active,approved,rejected_reason,owner_id,created_at," +
   "owner_lives_in,publisher_type,agency_name,kitchen_type,kitchen_equipped,ac_type,bed_type," +
   "home_size_m2,home_bedrooms,home_bathrooms,roommates,roommates_gender," +
   "couples_allowed,visits_allowed,age_min,age_max,building_amenities,views";
 
 export type NewRoom = Omit<
   Room,
-  "id" | "created_at" | "verified" | "is_demo" | "is_active" | "approved" | "owner_id" | "views"
+  "id" | "created_at" | "verified" | "is_demo" | "is_active" | "approved" | "rejected_reason" | "owner_id" | "views"
 >;
 
 /** Anuncios públicos (activos y aprobados) */
@@ -177,6 +177,88 @@ export async function getMyPendingTotal(uid: string): Promise<number> {
 
 export async function setApplicationStatus(id: string, status: string) {
   const { error } = await supabase.from("applications").update({ status }).eq("id", id);
+  if (error) throw error;
+}
+
+// ---- Panel de administración (las funciones comprueban en la base que seas admin) ----
+
+export async function amIAdmin(): Promise<boolean> {
+  const { data } = await supabase.rpc("am_i_admin");
+  return data === true;
+}
+
+export type AdminRoom = Room & { owner: Pick<Profile, "name" | "last_name" | "phone"> | null };
+
+/** Anuncios por revisar: pendientes (sin rechazar) y los ya rechazados */
+export async function getRoomsForReview(): Promise<AdminRoom[]> {
+  const { data, error } = await supabase
+    .from("rooms")
+    .select(ROOM_COLS)
+    .eq("approved", false)
+    .eq("is_demo", false)
+    .order("created_at", { ascending: true });
+  if (error) throw error;
+  const rooms = (data as unknown as Room[]) || [];
+  const ownerIds = Array.from(new Set(rooms.map((r) => r.owner_id).filter((x): x is string => !!x)));
+  let owners: Pick<Profile, "id" | "name" | "last_name" | "phone">[] = [];
+  if (ownerIds.length) {
+    const p = await supabase.from("profiles").select("id,name,last_name,phone").in("id", ownerIds);
+    owners = (p.data as typeof owners) || [];
+  }
+  return rooms.map((r) => ({ ...r, owner: owners.find((o) => o.id === r.owner_id) ?? null }));
+}
+
+export async function reviewRoom(roomId: string, approve: boolean, reason?: string) {
+  const { error } = await supabase.rpc("admin_review_room", {
+    p_room: roomId,
+    p_approve: approve,
+    p_reason: reason ?? null,
+  });
+  if (error) throw error;
+}
+
+export interface AdminReport {
+  id: string;
+  room_id: string;
+  reason: string;
+  comment: string;
+  created_at: string;
+  resolved_at: string | null;
+  room: Pick<Room, "id" | "title" | "location_zone" | "approved" | "photos"> | null;
+}
+
+export async function getReports(): Promise<AdminReport[]> {
+  const { data, error } = await supabase
+    .from("room_reports")
+    .select("id,room_id,reason,comment,created_at,resolved_at,room:rooms(id,title,location_zone,approved,photos)")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return (data as unknown as AdminReport[]) || [];
+}
+
+export interface AdminMessage {
+  id: string;
+  name: string;
+  email: string;
+  topic: string;
+  message: string;
+  created_at: string;
+  handled_at: string | null;
+}
+
+export async function getContactMessages(): Promise<AdminMessage[]> {
+  const { data, error } = await supabase
+    .from("contact_messages")
+    .select("id,name,email,topic,message,created_at,handled_at")
+    .order("created_at", { ascending: false })
+    .limit(100);
+  if (error) throw error;
+  return (data as AdminMessage[]) || [];
+}
+
+export async function markDone(kind: "report" | "message", id: string, done = true) {
+  const { error } = await supabase.rpc("admin_mark_done", { p_kind: kind, p_id: id, p_done: done });
   if (error) throw error;
 }
 
