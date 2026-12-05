@@ -32,7 +32,7 @@ export function RoomMap({ rooms }: RoomMapProps) {
       scrollWheelZoom: false,
     }).setView([9.5, -66.9], 6);
 
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19, subdomains: "abcd" }).addTo(map);
+    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(map);
 
     const roomsWithCoords = rooms.filter((r) => r.latitude && r.longitude);
 

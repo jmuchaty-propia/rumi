@@ -27,7 +27,7 @@ export function RoomLocationMap({
       dragging: !L.Browser.mobile,
       zoomControl: false,
     }).setView([lat, lng], exact ? 16 : 14);
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19, subdomains: "abcd" }).addTo(m);
+    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(m);
     if (exact) {
       L.marker([lat, lng], {
         icon: L.divIcon({ className: "", html: PIN_HTML, iconSize: [30, 30], iconAnchor: [15, 30] }),

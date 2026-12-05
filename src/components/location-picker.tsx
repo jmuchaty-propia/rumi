@@ -58,7 +58,7 @@ export function LocationPicker({
       stateCenter(state) ?? VENEZUELA_CENTER,
       stateCenter(state) ? 11 : 5
     );
-    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19, subdomains: "abcd" }).addTo(m);
+    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19 }).addTo(m);
     m.on("click", (e: { latlng: { lat: number; lng: number } }) => {
       onChangeRef.current({ lat: e.latlng.lat, lng: e.latlng.lng, exact: exactRef.current });
     });

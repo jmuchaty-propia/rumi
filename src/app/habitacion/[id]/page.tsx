@@ -28,7 +28,7 @@ import {
   stayLabel,
 } from "@/lib/types";
 import { PhotoGallery } from "@/components/photo-gallery";
-import { RoomLocationMap } from "@/components/room-location-map";
+import { GoogleMapEmbed } from "@/components/google-map-embed";
 import { RoomSpecs } from "@/components/room-specs";
 import { OwnerCard } from "@/components/owner-card";
 import { ReportButton } from "@/components/report-button";
@@ -124,12 +124,7 @@ export default function RoomDetailPage() {
         alt={room.title}
         mapSlide={
           hasMap ? (
-            <RoomLocationMap
-              lat={room.latitude!}
-              lng={room.longitude!}
-              exact={room.location_exact}
-              className="w-full h-full"
-            />
+            <GoogleMapEmbed lat={room.latitude!} lng={room.longitude!} exact={room.location_exact} />
           ) : undefined
         }
       />
@@ -239,7 +234,7 @@ export default function RoomDetailPage() {
       {hasMap && !room.location_exact && (
         <p className="text-xs text-muted inline-flex items-center gap-1">
           <Lock size={12} />
-          La ubicación del mapa es aproximada. La dirección exacta te la dan por WhatsApp.
+          La ubicación del mapa es aproximada (unos 500 m). La dirección exacta te la dan por WhatsApp.
         </p>
       )}
 
