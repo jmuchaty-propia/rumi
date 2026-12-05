@@ -8,12 +8,12 @@
 //   NOTIFY_SECRET   obligatorio, igual que `notify_application_secret` en Vault
 //   RESEND_API_KEY  sin él la función no envía nada (solo lo registra en los logs)
 //   MAIL_FROM       opcional, p. ej. "Rumi <avisos@rumive.com>" (dominio verificado en Resend)
-//   SITE_URL        opcional, por defecto https://rumi-beta-five.vercel.app
+//   SITE_URL        opcional, por defecto https://www.rumivenezuela.com
 // SUPABASE_URL y SUPABASE_SERVICE_ROLE_KEY ya los pone Supabase.
 
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const SITE_URL = (Deno.env.get("SITE_URL") || "https://rumi-beta-five.vercel.app").replace(/\/$/, "");
+const SITE_URL = (Deno.env.get("SITE_URL") || "https://www.rumivenezuela.com").replace(/\/$/, "");
 const MAIL_FROM = Deno.env.get("MAIL_FROM") || "Rumi <avisos@rumive.com>";
 
 function escapeHtml(s: string) {

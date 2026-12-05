@@ -3,7 +3,7 @@
 Marketplace de **habitaciones, anexos y estudios** para vivir a mediano y largo plazo en Venezuela.
 Más adelante: apartamentos y casas en alquiler en la misma web (no otra marca). Ventas, si llega, se decide aparte.
 
-En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Deploy automático en Vercel al hacer push a `main`.
+En vivo: https://www.rumivenezuela.com · Repo: jmuchaty-propia/rumi · Deploy automático en Vercel al hacer push a `main`.
 
 ## Reglas de producto
 - Todo en **español** (UI, textos, mensajes de error). Tono cercano, claro, venezolano neutro.
@@ -20,7 +20,7 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 - Monetización prevista (manual por ahora): plan profesional y promoción en Instagram vía formulario de contacto.
 
 ## Stack
-- Next.js 14 (App Router, páginas cliente), TypeScript estricto, Tailwind (sin librerías de componentes), lucide-react, Leaflet con mapa de CARTO (Voyager, datos de OpenStreetMap), @vercel/analytics.
+- Next.js 14 (App Router, páginas cliente), TypeScript estricto, Tailwind (sin librerías de componentes), lucide-react, Leaflet con teselas de OpenStreetMap (búsqueda/publicar) y Google Maps incrustado sin clave en la ficha, @vercel/analytics.
 - Supabase (proyecto `tukspnosednulwcbqcph`, solo Rumi; lo de Propia está archivado en el esquema `propia_archive`).
   - Auth: correo + contraseña (con confirmación por correo) y Google. Site URL = la web de Rumi.
   - Env en Vercel: `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_ANON_KEY` (next.config.mjs las mapea a `NEXT_PUBLIC_*`).
@@ -39,7 +39,7 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 - Las acciones pasan por funciones `public.admin_review_room` / `public.admin_mark_done`, que comprueban `private.is_admin()` (migración 0010).
 
 ## Pendiente
-- Dominio (favorito: rumive.com, tras la búsqueda en el SAPI) + correo propio (Resend/Brevo) como SMTP en Supabase: sin esto, la confirmación por correo solo llega a miembros del equipo de Supabase.
+- Dominio rumivenezuela.com comprado en Vercel (dic 2026; la dirección .vercel.app redirige). Falta: correo hola@ (Zoho Mail) y Resend como SMTP en Supabase: sin esto, la confirmación por correo solo llega a miembros del equipo de Supabase.
 - Verificación de la app en Google (para que no muestre el dominio de Supabase).
 - Aviso al anunciante cuando recibe una postulación: en la web ya sale un contador rojo en la barra. El correo (migración 0009 + Edge Function `supabase/functions/notify-application`) está escrito pero apagado: falta desplegar la función, poner `NOTIFY_SECRET`/`RESEND_API_KEY`/`MAIL_FROM` y los dos secretos en Vault (ver comentarios de ambos archivos). Depende del dominio.
 - Fotos reales en los anuncios de ejemplo.

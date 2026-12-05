@@ -6,6 +6,7 @@ import { AuthProvider } from "@/lib/auth";
 import { Analytics } from "@vercel/analytics/react";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://www.rumivenezuela.com"),
   title: "Rumi — Habitaciones, anexos y estudios en Venezuela, directo con quien publica",
   description:
     "Habitaciones, anexos y estudios en toda Venezuela. Perfiles completos de quien alquila y de quien busca, para encontrar con quién vivir.",

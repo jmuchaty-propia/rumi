@@ -7,6 +7,13 @@ const nextConfig = {
   // Rutas de la versión anterior (sin cuentas)
   async redirects() {
     return [
+      // La dirección antigua de Vercel lleva al dominio propio
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "rumi-beta-five.vercel.app" }],
+        destination: "https://www.rumivenezuela.com/:path*",
+        permanent: true,
+      },
       { source: "/buscando", destination: "/habitaciones", permanent: false },
       { source: "/busco", destination: "/entrar?modo=registro", permanent: false },
       { source: "/panel/:path*", destination: "/cuenta?tab=anuncios", permanent: false },
