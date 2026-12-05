@@ -8,7 +8,9 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 ## Reglas de producto
 - Todo en **español** (UI, textos, mensajes de error). Tono cercano, claro, venezolano neutro.
 - **Mobile-first**. Simplicidad antes que funcionalidades: nada de sobreingeniería.
-- Nunca decir "el dueño" en textos de cara al usuario: es **"quien publica"** (puede ser particular, inmobiliaria, residencia o coliving). Tampoco prometer "sin intermediarios"; sí **"sin comisiones de Rumi"**.
+- Propuesta de valor: **saber con quién vas a vivir**. Perfiles completos de los dos lados (quien alquila y quien busca) para que encajen las condiciones del inmueble y la convivencia.
+- Nunca decir "el dueño" en textos de cara al usuario: es **"quien publica"** (puede ser particular, inmobiliaria, residencia o coliving). No prometer "sin intermediarios" ni "sin comisiones" (Rumi cobrará en algún momento).
+- Si un anuncio no pide depósito ni adelanto, se muestra "Sin depósito ni adelanto", nunca "Para mudarte: $0".
 - Ubicación = estado (los 23, Distrito Capital y Dependencias Federales: `STATES` en types.ts) + ciudad + zona.
 - No hay habitaciones compartidas (descartado). Tipos: `privada` (Habitación), `anexo`, `estudio`.
 - Estancia mínima: 3, 6 o 12 meses (no existe 1 mes).

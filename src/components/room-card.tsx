@@ -91,7 +91,13 @@ export function RoomCard({ room }: { room: Room }) {
 
         <div className="flex items-center justify-between gap-2 pt-1">
           <p className="text-xs text-muted">
-            Para mudarte: <span className="font-semibold text-ink">${moveInCost(room)}</span>
+            {moveInCost(room) > 0 ? (
+              <>
+                Para mudarte: <span className="font-semibold text-ink">${moveInCost(room)}</span>
+              </>
+            ) : (
+              <span className="font-semibold text-emerald-700">Sin depósito ni adelanto</span>
+            )}
           </p>
           <Link
             href={`/habitacion/${room.id}`}

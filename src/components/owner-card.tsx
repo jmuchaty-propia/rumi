@@ -49,8 +49,8 @@ export function OwnerCard({ room }: { room: Room }) {
       <p className="flex items-start gap-2 text-sm text-ink/80">
         <ShieldCheck size={18} className="text-primary shrink-0 mt-0.5" />
         <span>
-          <b>Anuncio revisado por Rumi.</b> Comprobamos cada anuncio antes de publicarlo. Hablas directo con
-          quien publica y Rumi no te cobra comisión.
+          <b>Anuncio revisado por Rumi.</b> Comprobamos cada anuncio antes de publicarlo y hablas directo con
+          quien publica.
         </span>
       </p>
 

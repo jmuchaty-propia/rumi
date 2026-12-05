@@ -76,10 +76,16 @@ export function RoomSpecs({ room: r, hideMoveIn = false }: { room: Room; hideMov
       <div className="bg-rumi-soft rounded-xl p-4 flex items-start gap-3 mb-1">
         <Wallet size={20} className="text-primary shrink-0 mt-0.5" />
         <div>
-          <p className="text-sm text-ink">
-            Para mudarte: <span className="font-bold text-primary">${moveInCost(r)}</span>
-          </p>
-          <p className="text-xs text-muted">{parts.length ? parts.join(" + ") : "Sin depósito ni adelanto"}</p>
+          {parts.length ? (
+            <>
+              <p className="text-sm text-ink">
+                Para mudarte: <span className="font-bold text-primary">${moveInCost(r)}</span>
+              </p>
+              <p className="text-xs text-muted">{parts.join(" + ")}</p>
+            </>
+          ) : (
+            <p className="text-sm font-semibold text-emerald-800">Sin depósito ni adelanto</p>
+          )}
           {r.includes_services && <p className="text-xs text-muted">Servicios incluidos en el alquiler</p>}
         </div>
       </div>

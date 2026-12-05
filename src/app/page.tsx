@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Camera, Handshake, MapPin, Search, ShieldCheck, UserCheck, Wallet, MessageCircle } from "lucide-react";
+import { Camera, Handshake, MapPin, Search, ShieldCheck, UserCheck, Users, MessageCircle } from "lucide-react";
 import { getRooms } from "@/lib/queries";
 import { POPULAR_STATES, Room, STATE_NAMES } from "@/lib/types";
 import { RoomCard } from "@/components/room-card";
@@ -37,12 +37,12 @@ export default function Home() {
       <section className="grid gap-6 lg:grid-cols-2 lg:items-center pt-2 lg:py-8">
         <div className="space-y-5">
           <h1 className="text-3xl sm:text-5xl font-extrabold text-ink tracking-tight leading-tight">
-            Tu habitación en la zona que quieres,{" "}
-            <span className="text-primary">con gente de verdad</span>
+            Encuentra con quién vivir,{" "}
+            <span className="text-primary">no solo dónde</span>
           </h1>
           <p className="text-muted text-base sm:text-lg">
-            Anuncios revisados uno a uno, sabes quién publica antes de escribirle y hablas directo con esa
-            persona. Rumi no cobra comisión. Habitaciones, anexos y estudios en toda Venezuela.
+            Ves quién alquila y quién vive en la casa, y quien publica ve tu perfil: edad, ocupación, horarios, si
+            fumas. Habitaciones, anexos y estudios en toda Venezuela, con anuncios revisados uno a uno.
           </p>
 
           <form
@@ -111,28 +111,28 @@ export default function Home() {
 
       {/* Por qué Rumi */}
       <section className="space-y-4">
-        <h2 className="text-xl sm:text-2xl font-bold text-ink">Alquilar sin miedo a una estafa</h2>
+        <h2 className="text-xl sm:text-2xl font-bold text-ink">Antes de mudarte, ya se conocen</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             {
-              icon: ShieldCheck,
-              t: "Anuncios reales",
-              d: "Revisamos cada anuncio a mano antes de publicarlo. Si algo no cuadra, no sale.",
+              icon: UserCheck,
+              t: "Perfiles completos",
+              d: "Edad, ocupación, universidad, horarios, si fuma o tiene mascota. Lo que importa para convivir.",
             },
             {
-              icon: UserCheck,
-              t: "Sabes quién te alquila",
-              d: "Ves quién publica (particular, residencia o coliving) y esa persona ve tu perfil antes de escribirte.",
+              icon: Users,
+              t: "Sabes con quién vivirás",
+              d: "Quién publica, si vive en la casa, cuántas personas viven y si son chicos o chicas.",
             },
             {
               icon: Handshake,
-              t: "Sin comisiones de Rumi",
-              d: "Publicar y postularte es gratis, y Rumi no se queda con nada del alquiler.",
+              t: "Encajas o no, desde el principio",
+              d: "Cada anuncio dice a quién busca, y quien publica ve si cumples antes de escribirte.",
             },
             {
-              icon: Wallet,
-              t: "Sabes cuánto pagas para entrar",
-              d: "Depósito y meses adelantados en cada anuncio. Sin sorpresas el día de la mudanza.",
+              icon: ShieldCheck,
+              t: "Anuncios revisados",
+              d: "Revisamos cada anuncio antes de publicarlo. Si algo no cuadra, no sale.",
             },
           ].map(({ icon: Icon, t, d }) => (
             <div key={t} className="bg-rumi-soft rounded-xl p-4">
@@ -192,7 +192,7 @@ export default function Home() {
           <ol className="space-y-3">
             {[
               [Camera, "Publica gratis en 3 minutos", "Habitación o anexo: fotos, precio, depósito y tus condiciones."],
-              [UserCheck, "Conoce a quien se postula", "Perfiles completos: edad, ocupación, universidad, si fuma. Tú eliges."],
+              [UserCheck, "Conoce a quien se postula", "Ves su perfil completo y si cumple lo que pides. Tú eliges a quién escribir."],
               [MapPin, "Tu número sigue siendo tuyo", "No se publica. Escribes solo a quien te interesa."],
             ].map(([Icon, t, d], i) => {
               const I = Icon as typeof Search;

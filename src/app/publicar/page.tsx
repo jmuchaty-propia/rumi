@@ -407,7 +407,12 @@ function Publicar() {
               <Stepper label="Meses de depósito" value={deposit} onChange={setDeposit} />
               <Stepper label="Meses adelantados" value={advance} onChange={setAdvance} />
             </div>
-            {Number(form.price) > 0 && (
+            {Number(form.price) > 0 && deposit + advance === 0 && (
+              <p className="text-sm font-medium text-emerald-800 bg-emerald-50 rounded-lg px-3 py-2">
+                Sin depósito ni adelanto: se mostrará como ventaja en tu anuncio.
+              </p>
+            )}
+            {Number(form.price) > 0 && deposit + advance > 0 && (
               <p className="text-sm text-ink bg-rumi-soft rounded-lg px-3 py-2">
                 Para mudarse:{" "}
                 <span className="font-bold text-primary">

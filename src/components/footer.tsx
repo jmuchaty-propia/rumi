@@ -6,8 +6,6 @@ const COLS: { title: string; links: [string, string][] }[] = [
     title: "Explorar",
     links: [
       ["Buscar habitación", "/habitaciones"],
-      ["En Distrito Capital", "/habitaciones?estado=Distrito%20Capital"],
-      ["En Miranda", "/habitaciones?estado=Miranda"],
       ["Publicar gratis", "/publicar"],
     ],
   },
@@ -36,7 +34,7 @@ export function Footer() {
         <div className="col-span-2 sm:col-span-1 space-y-2">
           <p className="text-lg font-extrabold text-ink">rumi</p>
           <p className="text-sm text-muted">
-            Habitaciones, anexos y estudios en toda {SITE.country}. Anuncios revisados, trato directo y sin comisiones.
+            Habitaciones, anexos y estudios en toda {SITE.country}. Sabes quién alquila y quién quiere alquilar.
           </p>
         </div>
         {COLS.map((c) => (

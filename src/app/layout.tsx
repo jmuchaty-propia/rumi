@@ -8,7 +8,7 @@ import { Analytics } from "@vercel/analytics/react";
 export const metadata: Metadata = {
   title: "Rumi — Habitaciones, anexos y estudios en Venezuela, directo con quien publica",
   description:
-    "Habitaciones, anexos y estudios en toda Venezuela. Anuncios revisados, trato directo con quien publica y sin comisiones de Rumi.",
+    "Habitaciones, anexos y estudios en toda Venezuela. Perfiles completos de quien alquila y de quien busca, para encontrar con quién vivir.",
 };
 
 export default function RootLayout({

@@ -39,7 +39,13 @@ export function RoomConditions({ room }: { room: Room }) {
         <Wallet size={20} className="text-primary shrink-0 mt-0.5" />
         <div>
           <p className="text-sm text-ink">
-            Para mudarte: <span className="font-bold text-primary">${moveInCost(room)}</span>
+            {moveInCost(room) > 0 ? (
+              <>
+                Para mudarte: <span className="font-bold text-primary">${moveInCost(room)}</span>
+              </>
+            ) : (
+              <span className="font-bold text-emerald-700">Sin depósito ni adelanto</span>
+            )}
           </p>
           <p className="text-xs text-muted">
             {parts.length ? parts.join(" + ") : "Sin depósito ni adelanto"}

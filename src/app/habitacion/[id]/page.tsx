@@ -139,9 +139,15 @@ export default function RoomDetailPage() {
         <div className="flex items-baseline gap-2 flex-wrap">
           <span className="text-3xl font-extrabold text-ink">${room.price}</span>
           <span className="text-sm text-muted">/mes</span>
-          <span className="ml-auto text-sm text-ink bg-rumi-soft rounded-full px-3 py-1">
-            Para mudarte: <b className="text-primary">${moveInCost(room)}</b>
-          </span>
+          {moveInCost(room) > 0 ? (
+            <span className="ml-auto text-sm text-ink bg-rumi-soft rounded-full px-3 py-1">
+              Para mudarte: <b className="text-primary">${moveInCost(room)}</b>
+            </span>
+          ) : (
+            <span className="ml-auto text-sm font-semibold text-emerald-800 bg-emerald-50 rounded-full px-3 py-1">
+              Sin depósito ni adelanto
+            </span>
+          )}
         </div>
         <h1 className="text-lg font-bold text-ink leading-snug">{room.title}</h1>
         <p className="text-sm text-muted inline-flex items-start gap-1">
