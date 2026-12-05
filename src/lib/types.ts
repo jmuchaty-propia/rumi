@@ -62,6 +62,7 @@ export interface Room {
   description: string;
   price: number;
   currency: "USD" | "VES";
+  location_state: string;
   location_city: string;
   location_zone: string;
   latitude: number | null;
@@ -326,26 +327,43 @@ export function moveInCost(r: Pick<Room, "price" | "deposit_months" | "advance_m
   return r.price * (r.deposit_months + r.advance_months);
 }
 
-export const CITIES = [
-  "Caracas",
-  "Valencia",
-  "Maracaibo",
-  "Barquisimeto",
-  "Lechería",
-  "Mérida",
-  "Margarita",
+/** Los 23 estados, el Distrito Capital y las Dependencias Federales, con sus ciudades principales */
+export const STATES: { name: string; center: [number, number]; cities: string[] }[] = [
+  { name: "Amazonas", center: [5.663, -67.624], cities: ["Puerto Ayacucho"] },
+  { name: "Anzoátegui", center: [10.17, -64.67], cities: ["Lechería", "Barcelona", "Puerto La Cruz", "El Tigre", "Anaco"] },
+  { name: "Apure", center: [7.889, -67.473], cities: ["San Fernando de Apure", "Guasdualito"] },
+  { name: "Aragua", center: [10.246, -67.596], cities: ["Maracay", "Turmero", "La Victoria", "Cagua"] },
+  { name: "Barinas", center: [8.622, -70.207], cities: ["Barinas", "Socopó"] },
+  { name: "Bolívar", center: [8.296, -62.711], cities: ["Puerto Ordaz", "San Félix", "Ciudad Bolívar", "Upata"] },
+  { name: "Carabobo", center: [10.162, -68.008], cities: ["Valencia", "Naguanagua", "San Diego", "Puerto Cabello", "Guacara"] },
+  { name: "Cojedes", center: [9.661, -68.583], cities: ["San Carlos", "Tinaquillo"] },
+  { name: "Delta Amacuro", center: [9.058, -62.05], cities: ["Tucupita"] },
+  { name: "Distrito Capital", center: [10.506, -66.914], cities: ["Caracas"] },
+  { name: "Falcón", center: [11.405, -69.673], cities: ["Coro", "Punto Fijo", "Tucacas"] },
+  { name: "Guárico", center: [9.911, -67.354], cities: ["San Juan de los Morros", "Calabozo", "Valle de la Pascua"] },
+  { name: "La Guaira", center: [10.6, -66.93], cities: ["La Guaira", "Catia La Mar", "Macuto"] },
+  { name: "Lara", center: [10.068, -69.347], cities: ["Barquisimeto", "Cabudare", "Carora"] },
+  { name: "Mérida", center: [8.59, -71.156], cities: ["Mérida", "El Vigía", "Ejido"] },
+  { name: "Miranda", center: [10.47, -66.84], cities: ["Caracas (Chacao, Baruta, Sucre, El Hatillo)", "Los Teques", "Guarenas", "Guatire", "Charallave", "Higuerote"] },
+  { name: "Monagas", center: [9.746, -63.183], cities: ["Maturín", "Punta de Mata"] },
+  { name: "Nueva Esparta", center: [10.957, -63.85], cities: ["Porlamar", "Pampatar", "La Asunción", "Juan Griego"] },
+  { name: "Portuguesa", center: [9.555, -69.195], cities: ["Acarigua", "Araure", "Guanare"] },
+  { name: "Sucre", center: [10.456, -64.167], cities: ["Cumaná", "Carúpano"] },
+  { name: "Táchira", center: [7.767, -72.225], cities: ["San Cristóbal", "Táriba", "San Antonio del Táchira"] },
+  { name: "Trujillo", center: [9.317, -70.604], cities: ["Valera", "Trujillo", "Boconó"] },
+  { name: "Yaracuy", center: [10.34, -68.742], cities: ["San Felipe", "Yaritagua", "Chivacoa"] },
+  { name: "Zulia", center: [10.642, -71.612], cities: ["Maracaibo", "San Francisco", "Cabimas", "Ciudad Ojeda"] },
+  { name: "Dependencias Federales", center: [11.85, -66.75], cities: ["Los Roques"] },
 ];
 
-/** Centros aproximados para iniciar el mapa */
-export const CITY_CENTERS: Record<string, [number, number]> = {
-  Caracas: [10.4806, -66.9036],
-  Valencia: [10.1621, -68.0077],
-  Maracaibo: [10.6427, -71.6125],
-  Barquisimeto: [10.0678, -69.3474],
-  Lechería: [10.1897, -64.693],
-  Mérida: [8.5897, -71.1561],
-  Margarita: [10.9577, -63.8697],
-};
+export const STATE_NAMES = STATES.map((s) => s.name);
+
+/** Estados con más movimiento, para los accesos rápidos de la portada */
+export const POPULAR_STATES = ["Distrito Capital", "Miranda", "Carabobo", "Zulia", "Lara", "Anzoátegui", "Nueva Esparta", "Mérida"];
+
+export function stateCenter(name: string): [number, number] | null {
+  return STATES.find((s) => s.name === name)?.center ?? null;
+}
 
 export const VENEZUELA_CENTER: [number, number] = [8.5, -66.5];
 

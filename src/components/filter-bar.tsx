@@ -4,7 +4,7 @@ import { BUILDING_AMENITIES, FEATURES, FeatureKey, ROOM_TYPE_SHORT, Room, RoomTy
 import { Chips, inputCls } from "./form-bits";
 
 export interface Filters {
-  city: string;
+  state: string;
   zone: string;
   priceMin: string;
   priceMax: string;
@@ -20,7 +20,7 @@ export interface Filters {
 }
 
 export const EMPTY_FILTERS: Filters = {
-  city: "",
+  state: "",
   zone: "",
   priceMin: "",
   priceMax: "",
@@ -46,7 +46,7 @@ export const SORT_LABELS: Record<Sort, string> = {
 
 export function countActive(f: Filters) {
   return (
-    [f.city, f.zone, f.priceMin || f.priceMax, f.roomType, f.soy, f.occupation, f.stay].filter(Boolean).length +
+    [f.state, f.zone, f.priceMin || f.priceMax, f.roomType, f.soy, f.occupation, f.stay].filter(Boolean).length +
     [f.smoker, f.pets, f.ownerDirect].filter(Boolean).length +
     f.features.length +
     f.amenities.length
@@ -54,10 +54,11 @@ export function countActive(f: Filters) {
 }
 
 export function matches(r: Room, f: Filters) {
-  if (f.city && r.location_city !== f.city) return false;
+  if (f.state && r.location_state !== f.state) return false;
   if (f.zone) {
-    const q = f.zone.toLowerCase();
-    if (!r.location_zone.toLowerCase().includes(q) && !r.title.toLowerCase().includes(q)) return false;
+    const q = norm(f.zone);
+    const hay = norm([r.location_zone, r.location_city, r.location_state, r.title].join(" "));
+    if (!hay.includes(q)) return false;
   }
   if (f.priceMin && r.price < Number(f.priceMin)) return false;
   if (f.priceMax && r.price > Number(f.priceMax)) return false;
@@ -97,11 +98,11 @@ function Group({ title, children }: { title: string; children: React.ReactNode }
 export function FilterPanel({
   value,
   onChange,
-  cities,
+  states,
 }: {
   value: Filters;
   onChange: (f: Filters) => void;
-  cities: string[];
+  states: string[];
 }) {
   const set = <K extends keyof Filters>(k: K, v: Filters[K]) => onChange({ ...value, [k]: v });
   const toggleOne = <K extends "roomType" | "soy" | "occupation" | "stay">(k: K, v: Filters[K]) =>
@@ -110,16 +111,16 @@ export function FilterPanel({
   return (
     <div>
       <Group title="Ubicación">
-        <select value={value.city} onChange={(e) => set("city", e.target.value)} className={inputCls}>
-          <option value="">Todas las ciudades</option>
-          {cities.map((c) => (
+        <select value={value.state} onChange={(e) => set("state", e.target.value)} className={inputCls}>
+          <option value="">Todos los estados</option>
+          {states.map((c) => (
             <option key={c}>{c}</option>
           ))}
         </select>
         <input
           value={value.zone}
           onChange={(e) => set("zone", e.target.value)}
-          placeholder="Zona o urbanización (ej. Chacao)"
+          placeholder="Ciudad, zona o urbanización"
           className={inputCls + " mt-2"}
         />
       </Group>
@@ -219,4 +220,9 @@ export function FilterPanel({
       </Group>
     </div>
   );
+}
+
+/** Minúsculas y sin acentos, para buscar "merida" y encontrar "Mérida" */
+export function norm(t: string) {
+  return t.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }

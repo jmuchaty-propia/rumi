@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { Camera, User } from "lucide-react";
 import {
-  CITIES,
+  STATE_NAMES,
   GENDER_LABELS,
   LIFESTYLE_LABELS,
   OCCUPATION_LABELS,
@@ -284,14 +284,14 @@ export function ProfileFields({ value, onChange }: { value: Profile; onChange: (
 
       <Section title="Qué buscas">
         <div className="grid grid-cols-2 gap-3">
-          <Field label="Ciudad" optional>
+          <Field label="Estado" optional>
             <select
               value={value.preferred_city ?? ""}
               onChange={(e) => set("preferred_city", e.target.value || null)}
               className={inputCls}
             >
               <option value="">Cualquiera</option>
-              {CITIES.map((c) => (
+              {STATE_NAMES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>

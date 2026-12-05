@@ -107,19 +107,26 @@ function NumberInput({ value, onChange, placeholder, min, max }: {
   );
 }
 
+export type SpecsPart = "room" | "home" | "amenities" | "people" | "rules" | "publisher";
+
 export function RoomSpecsFields({
   value,
   onChange,
   roomType,
+  parts,
 }: {
   value: RoomSpecsValue;
   onChange: (v: RoomSpecsValue) => void;
   roomType: string;
+  /** Qué bloques mostrar (por defecto todos) */
+  parts?: SpecsPart[];
 }) {
+  const show = (k: SpecsPart) => !parts || parts.includes(k);
   const set = <K extends keyof RoomSpecsValue>(k: K, v: RoomSpecsValue[K]) => onChange({ ...value, [k]: v });
 
   return (
     <>
+      {show("room") && (
       <Section title={roomType === "anexo" ? "El anexo" : roomType === "estudio" ? "El estudio" : "La habitación"}>
         <Field label="Baño">
           <Chips
@@ -147,7 +154,9 @@ export function RoomSpecsFields({
           <span className="sr-only">{AC_LABELS[value.ac_type]}</span>
         </Field>
       </Section>
+      )}
 
+      {show("home") && (
       <Section title="La vivienda">
         <div className="grid grid-cols-3 gap-3">
           <Field label="m²" optional>
@@ -175,7 +184,9 @@ export function RoomSpecsFields({
           )}
         </Field>
       </Section>
+      )}
 
+      {show("amenities") && (
       <Section title="Servicios del edificio o la casa">
         <p className="text-xs text-muted -mt-2">Lo primero que pregunta todo el mundo. Marca todo lo que aplique.</p>
         <div className="flex flex-wrap gap-2">
@@ -201,7 +212,9 @@ export function RoomSpecsFields({
           })}
         </div>
       </Section>
+      )}
 
+      {show("people") && (
       <Section title="Quién vive en la casa">
         <div className="grid grid-cols-2 gap-3">
           <Field label="Personas que viven hoy" hint="0 si la persona viviría sola">
@@ -235,7 +248,9 @@ export function RoomSpecsFields({
           />
         </Field>
       </Section>
+      )}
 
+      {show("rules") && (
       <Section title="Normas y a quién buscas">
         <Field label="Parejas">
           <Chips
@@ -264,7 +279,9 @@ export function RoomSpecsFields({
           </div>
         </Field>
       </Section>
+      )}
 
+      {show("publisher") && (
       <Section title="Quién publica">
         <Chips options={PUBLISHER_LABELS} value={value.publisher_type} onChange={(v) => set("publisher_type", v)} />
         {value.publisher_type !== "particular" && (
@@ -282,6 +299,7 @@ export function RoomSpecsFields({
           En el anuncio se muestra tu nombre y tu foto de perfil para que sepan con quién hablan.
         </p>
       </Section>
+      )}
     </>
   );
 }

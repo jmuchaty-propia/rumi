@@ -2,17 +2,19 @@
 
 import { useEffect, useRef } from "react";
 import { APPROX_RADIUS_M } from "@/lib/types";
-import { PIN_HTML, TILE_URL, useLeaflet } from "./ui";
+import { PIN_HTML, TILE_ATTRIBUTION, TILE_URL, useLeaflet } from "./ui";
 
 /** Mini-mapa de solo lectura en el detalle del anuncio. */
 export function RoomLocationMap({
   lat,
   lng,
   exact,
+  className = "w-full h-48 rounded-xl border border-gray-200",
 }: {
   lat: number;
   lng: number;
   exact: boolean;
+  className?: string;
 }) {
   const ready = useLeaflet();
   const ref = useRef<HTMLDivElement>(null);
@@ -25,7 +27,7 @@ export function RoomLocationMap({
       dragging: !L.Browser.mobile,
       zoomControl: false,
     }).setView([lat, lng], exact ? 16 : 14);
-    L.tileLayer(TILE_URL, { attribution: "&copy; OpenStreetMap", maxZoom: 18 }).addTo(m);
+    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19, subdomains: "abcd" }).addTo(m);
     if (exact) {
       L.marker([lat, lng], {
         icon: L.divIcon({ className: "", html: PIN_HTML, iconSize: [30, 30], iconAnchor: [15, 30] }),
@@ -45,7 +47,7 @@ export function RoomLocationMap({
   return (
     <div
       ref={ref}
-      className="w-full h-48 rounded-xl overflow-hidden border border-gray-200 bg-gray-50 relative z-0"
+      className={`${className} overflow-hidden bg-gray-50 relative z-0`}
     />
   );
 }

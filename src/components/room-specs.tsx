@@ -54,7 +54,7 @@ function Rule({ ok, yes, no }: { ok: boolean; yes: string; no: string }) {
 }
 
 /** Ficha completa del anuncio, al estilo Idealista */
-export function RoomSpecs({ room: r }: { room: Room }) {
+export function RoomSpecs({ room: r, hideMoveIn = false }: { room: Room; hideMoveIn?: boolean }) {
   const parts = [
     r.deposit_months > 0 && `${r.deposit_months} ${r.deposit_months === 1 ? "mes" : "meses"} de depósito`,
     r.advance_months > 0 && `${r.advance_months} ${r.advance_months === 1 ? "mes" : "meses"} adelantado`,
@@ -72,6 +72,7 @@ export function RoomSpecs({ room: r }: { room: Room }) {
 
   return (
     <div>
+      {!hideMoveIn && (
       <div className="bg-rumi-soft rounded-xl p-4 flex items-start gap-3 mb-1">
         <Wallet size={20} className="text-primary shrink-0 mt-0.5" />
         <div>
@@ -82,6 +83,7 @@ export function RoomSpecs({ room: r }: { room: Room }) {
           {r.includes_services && <p className="text-xs text-muted">Servicios incluidos en el alquiler</p>}
         </div>
       </div>
+      )}
 
       <Block title="Están buscando…">
         <Bullets

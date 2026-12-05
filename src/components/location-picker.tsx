@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { LocateFixed, Lock, MapPin } from "lucide-react";
 import {
   APPROX_RADIUS_M,
-  CITY_CENTERS,
   VENEZUELA_CENTER,
+  stateCenter,
 } from "@/lib/types";
-import { PIN_HTML, TILE_URL, useLeaflet } from "./ui";
+import { PIN_HTML, TILE_ATTRIBUTION, TILE_URL, useLeaflet } from "./ui";
 
 export interface PickedLocation {
   lat: number;
@@ -33,11 +33,11 @@ export function approximate(lat: number, lng: number) {
  * El dueño elige si mostrar el punto exacto o solo la zona aproximada.
  */
 export function LocationPicker({
-  city,
+  state,
   value,
   onChange,
 }: {
-  city: string;
+  state: string;
   value: PickedLocation | null;
   onChange: (v: PickedLocation | null) => void;
 }) {
@@ -55,10 +55,10 @@ export function LocationPicker({
     if (!ready || !mapRef.current || map.current) return;
     const L = window.L;
     const m = L.map(mapRef.current, { scrollWheelZoom: false }).setView(
-      CITY_CENTERS[city] ?? VENEZUELA_CENTER,
-      CITY_CENTERS[city] ? 12 : 5
+      stateCenter(state) ?? VENEZUELA_CENTER,
+      stateCenter(state) ? 11 : 5
     );
-    L.tileLayer(TILE_URL, { attribution: "&copy; OpenStreetMap", maxZoom: 18 }).addTo(m);
+    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19, subdomains: "abcd" }).addTo(m);
     m.on("click", (e: { latlng: { lat: number; lng: number } }) => {
       onChangeRef.current({ lat: e.latlng.lat, lng: e.latlng.lng, exact: exactRef.current });
     });
@@ -77,10 +77,11 @@ export function LocationPicker({
 
   // Centrar al cambiar de ciudad (si aún no hay punto)
   useEffect(() => {
-    if (map.current && !value && CITY_CENTERS[city]) {
-      map.current.setView(CITY_CENTERS[city], 12);
+    const c = stateCenter(state);
+    if (map.current && !value && c) {
+      map.current.setView(c, 11);
     }
-  }, [city, value]);
+  }, [state, value]);
 
   // Dibujar pin o círculo
   useEffect(() => {

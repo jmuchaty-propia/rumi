@@ -2,6 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { Room } from "@/lib/types";
+import { TILE_ATTRIBUTION, TILE_URL } from "./ui";
 
 // Leaflet is loaded via CDN in layout
 declare global {
@@ -31,48 +32,32 @@ export function RoomMap({ rooms }: RoomMapProps) {
       scrollWheelZoom: false,
     }).setView([9.5, -66.9], 6);
 
-    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
-      maxZoom: 18,
-    }).addTo(map);
-
-    // Custom icon
-    const icon = L.divIcon({
-      className: "rumi-marker",
-      html: `<div style="
-        background: #7C3AED;
-        width: 32px;
-        height: 32px;
-        border-radius: 50% 50% 50% 0;
-        transform: rotate(-45deg);
-        border: 3px solid white;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.3);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      "><span style="transform: rotate(45deg); color: white; font-size: 14px; font-weight: bold;">$</span></div>`,
-      iconSize: [32, 32],
-      iconAnchor: [16, 32],
-      popupAnchor: [0, -32],
-    });
+    L.tileLayer(TILE_URL, { attribution: TILE_ATTRIBUTION, maxZoom: 19, subdomains: "abcd" }).addTo(map);
 
     const roomsWithCoords = rooms.filter((r) => r.latitude && r.longitude);
 
     roomsWithCoords.forEach((room) => {
+      // Pin con el precio, como en los portales inmobiliarios
+      const icon = L.divIcon({
+        className: "",
+        html: `<div style="transform: translate(-50%, -100%); display: inline-block; white-space: nowrap; background: #7C3AED; color: #fff; font: 700 13px 'Plus Jakarta Sans', system-ui, sans-serif; padding: 5px 10px; border-radius: 999px; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,.25)">$${Number(room.price)}</div>`,
+        iconSize: [0, 0],
+        popupAnchor: [0, -30],
+      });
       const marker = L.marker([room.latitude!, room.longitude!], { icon }).addTo(map);
 
 
       const photo = room.photos[0]
-        ? `<img src="${room.photos[0]}" alt="" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:6px" />`
+        ? `<img src="${esc(room.photos[0])}" alt="" style="width:100%;height:100px;object-fit:cover;border-radius:6px;margin-bottom:6px" />`
         : "";
       const cta = `<a href="/habitacion/${room.id}" style="display:block;text-align:center;background:#7C3AED;color:white;padding:6px 12px;border-radius:6px;text-decoration:none;font-size:12px;font-weight:600;margin-top:8px;">Ver anuncio</a>`;
 
       marker.bindPopup(`
         <div style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; min-width: 200px;">
           ${photo}
-          <strong style="font-size: 14px; color: #1C1530;">${room.title}</strong>
-          <p style="color: #64748B; font-size: 12px; margin: 4px 0;">${room.location_zone}, ${room.location_city}</p>
-          <p style="color: #7C3AED; font-weight: 700; font-size: 16px; margin: 4px 0;">$${room.price}/mes</p>
+          <strong style="font-size: 14px; color: #1C1530;">${esc(room.title)}</strong>
+          <p style="color: #64748B; font-size: 12px; margin: 4px 0;">${esc(room.location_zone)}, ${esc(room.location_city)}</p>
+          <p style="color: #7C3AED; font-weight: 700; font-size: 16px; margin: 4px 0;">$${Number(room.price)}/mes</p>
           ${cta}
         </div>
       `);
@@ -105,4 +90,8 @@ export function RoomMap({ rooms }: RoomMapProps) {
       />
     </div>
   );
+}
+
+function esc(t: string) {
+  return String(t).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 }

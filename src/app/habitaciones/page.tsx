@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { List, Map as MapIcon, SlidersHorizontal, X } from "lucide-react";
 import { getRooms } from "@/lib/queries";
-import { CITIES, Room, moveInCost } from "@/lib/types";
+import { Room, STATE_NAMES, moveInCost } from "@/lib/types";
 import { RoomCard } from "@/components/room-card";
 import { RoomMap } from "@/components/room-map";
 import {
@@ -28,17 +28,19 @@ export default function HabitacionesPage() {
 
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
-    const city = q.get("ciudad");
-    const zone = q.get("zona");
-    if (city || zone) setFilters((f) => ({ ...f, city: city ?? "", zone: zone ?? "" }));
+    const estado = q.get("estado");
+    // ?ciudad= de enlaces antiguos se busca como texto
+    const zone = [q.get("ciudad"), q.get("zona")].filter(Boolean).join(" ");
+    if (estado || zone)
+      setFilters((f) => ({ ...f, state: STATE_NAMES.includes(estado ?? "") ? estado! : "", zone }));
     getRooms()
       .then(setRooms)
       .catch(() => setLoadError(true))
       .finally(() => setLoading(false));
   }, []);
 
-  const cities = useMemo(
-    () => Array.from(new Set([...CITIES, ...rooms.map((r) => r.location_city)])),
+  const states = useMemo(
+    () => STATE_NAMES,
     [rooms]
   );
 
@@ -55,7 +57,7 @@ export default function HabitacionesPage() {
   }, [rooms, filters, sort]);
 
   const active = countActive(filters);
-  const heading = filters.city ? `Habitaciones, anexos y estudios en ${filters.city}` : "Habitaciones, anexos y estudios en Venezuela";
+  const heading = filters.state ? `Habitaciones, anexos y estudios en ${filters.state}` : "Habitaciones, anexos y estudios en Venezuela";
 
   return (
     <div className="max-w-wide mx-auto px-4 py-6">
@@ -101,7 +103,7 @@ export default function HabitacionesPage() {
                 </button>
               )}
             </div>
-            <FilterPanel value={filters} onChange={setFilters} cities={cities} />
+            <FilterPanel value={filters} onChange={setFilters} states={states} />
           </div>
         </aside>
 
@@ -162,7 +164,7 @@ export default function HabitacionesPage() {
             </button>
           </div>
           <div className="flex-1 overflow-y-auto px-4">
-            <FilterPanel value={filters} onChange={setFilters} cities={cities} />
+            <FilterPanel value={filters} onChange={setFilters} states={states} />
           </div>
           <div className="p-4 border-t border-gray-100">
             <button

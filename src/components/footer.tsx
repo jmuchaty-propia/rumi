@@ -6,7 +6,8 @@ const COLS: { title: string; links: [string, string][] }[] = [
     title: "Explorar",
     links: [
       ["Buscar habitación", "/habitaciones"],
-      ["Habitaciones en Caracas", "/habitaciones?ciudad=Caracas"],
+      ["En Distrito Capital", "/habitaciones?estado=Distrito%20Capital"],
+      ["En Miranda", "/habitaciones?estado=Miranda"],
       ["Publicar gratis", "/publicar"],
     ],
   },

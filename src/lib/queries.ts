@@ -3,7 +3,7 @@ import { Application, Profile, Room } from "./types";
 
 // Columnas públicas del anuncio (sin teléfono ni token). La base de datos bloquea el resto.
 const ROOM_COLS =
-  "id,title,description,price,currency,location_city,location_zone,room_type,gender_pref," +
+  "id,title,description,price,currency,location_state,location_city,location_zone,room_type,gender_pref," +
   "available_from,photos,home_photos,latitude,longitude,location_exact," +
   "private_bathroom,furnished,has_washer,has_parking,has_planta,has_agua,has_wifi,has_ac," +
   "accepts_crypto,owner_direct,includes_services,verified,is_demo," +

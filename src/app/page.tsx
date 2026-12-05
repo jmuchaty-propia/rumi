@@ -5,14 +5,14 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Camera, Handshake, MapPin, Search, ShieldCheck, UserCheck, Wallet, MessageCircle } from "lucide-react";
 import { getRooms } from "@/lib/queries";
-import { CITIES, Room } from "@/lib/types";
+import { POPULAR_STATES, Room, STATE_NAMES } from "@/lib/types";
 import { RoomCard } from "@/components/room-card";
 import { SafeImg } from "@/components/ui";
 
 export default function Home() {
   const router = useRouter();
   const [rooms, setRooms] = useState<Room[]>([]);
-  const [city, setCity] = useState("");
+  const [state, setState] = useState("");
   const [zone, setZone] = useState("");
 
   useEffect(() => {
@@ -25,7 +25,7 @@ export default function Home() {
   function search(e: React.FormEvent) {
     e.preventDefault();
     const q = new URLSearchParams();
-    if (city) q.set("ciudad", city);
+    if (state) q.set("estado", state);
     if (zone.trim()) q.set("zona", zone.trim());
     const qs = q.toString();
     router.push(`/habitaciones${qs ? `?${qs}` : ""}`);
@@ -47,23 +47,23 @@ export default function Home() {
 
           <form
             onSubmit={search}
-            className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm grid gap-2 sm:grid-cols-[10rem_1fr_auto]"
+            className="bg-white border border-gray-200 rounded-xl p-2 shadow-sm grid gap-2 sm:grid-cols-[11rem_1fr_auto]"
           >
             <select
-              value={city}
-              onChange={(e) => setCity(e.target.value)}
+              value={state}
+              onChange={(e) => setState(e.target.value)}
               className="px-3 py-2.5 text-sm rounded-lg bg-rumi-soft text-ink focus:outline-none"
-              aria-label="Ciudad"
+              aria-label="Estado"
             >
-              <option value="">Todas las ciudades</option>
-              {CITIES.map((c) => (
+              <option value="">Todos los estados</option>
+              {STATE_NAMES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
             <input
               value={zone}
               onChange={(e) => setZone(e.target.value)}
-              placeholder="¿Dónde quieres vivir? Ej: Chacao, Naguanagua…"
+              placeholder="Ciudad o zona. Ej: Chacao, Naguanagua…"
               className="px-3 py-2.5 text-base sm:text-sm rounded-lg focus:outline-none"
             />
             <button className="inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-primary hover:bg-primary-dark text-white text-sm font-semibold rounded-lg">
@@ -72,10 +72,10 @@ export default function Home() {
           </form>
 
           <div className="flex flex-wrap gap-2">
-            {CITIES.map((c) => (
+            {POPULAR_STATES.map((c) => (
               <Link
                 key={c}
-                href={`/habitaciones?ciudad=${encodeURIComponent(c)}`}
+                href={`/habitaciones?estado=${encodeURIComponent(c)}`}
                 className="text-xs text-ink/70 bg-white border border-gray-200 hover:border-primary/40 hover:text-primary px-3 py-1.5 rounded-full"
               >
                 {c}

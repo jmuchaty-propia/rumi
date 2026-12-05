@@ -9,6 +9,7 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 - Todo en **español** (UI, textos, mensajes de error). Tono cercano, claro, venezolano neutro.
 - **Mobile-first**. Simplicidad antes que funcionalidades: nada de sobreingeniería.
 - Nunca decir "el dueño" en textos de cara al usuario: es **"quien publica"** (puede ser particular, inmobiliaria, residencia o coliving). Tampoco prometer "sin intermediarios"; sí **"sin comisiones de Rumi"**.
+- Ubicación = estado (los 23, Distrito Capital y Dependencias Federales: `STATES` en types.ts) + ciudad + zona.
 - No hay habitaciones compartidas (descartado). Tipos: `privada` (Habitación), `anexo`, `estudio`.
 - Estancia mínima: 3, 6 o 12 meses (no existe 1 mes).
 - Contacto privado: los teléfonos nunca son públicos. Quien busca se **postula** con su perfil; quien publica ve el perfil y escribe por WhatsApp.
@@ -17,7 +18,7 @@ En vivo: https://rumi-beta-five.vercel.app · Repo: jmuchaty-propia/rumi · Depl
 - Monetización prevista (manual por ahora): plan profesional y promoción en Instagram vía formulario de contacto.
 
 ## Stack
-- Next.js 14 (App Router, páginas cliente), TypeScript estricto, Tailwind (sin librerías de componentes), lucide-react, Leaflet/OpenStreetMap, @vercel/analytics.
+- Next.js 14 (App Router, páginas cliente), TypeScript estricto, Tailwind (sin librerías de componentes), lucide-react, Leaflet con mapa de CARTO (Voyager, datos de OpenStreetMap), @vercel/analytics.
 - Supabase (proyecto `tukspnosednulwcbqcph`, solo Rumi; lo de Propia está archivado en el esquema `propia_archive`).
   - Auth: correo + contraseña (con confirmación por correo) y Google. Site URL = la web de Rumi.
   - Env en Vercel: `NEXT_SUPABASE_URL`, `NEXT_SUPABASE_ANON_KEY` (next.config.mjs las mapea a `NEXT_PUBLIC_*`).

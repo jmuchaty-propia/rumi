@@ -38,7 +38,7 @@ export function listingFacts(d: DraftInput): string[] {
 
   out.push(`Tipo: ${ROOM_TYPE_LABELS[s("room_type") as RoomType] || "Habitación"}`);
   if (s("price")) out.push(`Precio: ${s("price")} USD al mes`);
-  const where = [s("location_zone"), s("location_city")].filter(Boolean).join(", ");
+  const where = [s("location_zone"), s("location_city"), s("location_state")].filter(Boolean).join(", ");
   if (where) out.push(`Zona: ${where}`);
 
   const feats = FEATURES.filter((f) => form[f.key] === true || (f.key === "private_bathroom" && specs.private_bathroom));
