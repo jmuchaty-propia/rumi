@@ -41,8 +41,8 @@ export default function Home() {
             <span className="text-primary">no solo dónde</span>
           </h1>
           <p className="text-muted text-base sm:text-lg">
-            Ves quién alquila y quién vive en la casa, y quien publica ve tu perfil: edad, ocupación, horarios, si
-            fumas. Habitaciones, anexos y estudios en toda Venezuela, con anuncios revisados uno a uno.
+            Ves quién alquila y quién vive en la casa, y quien publica ve tu perfil: edad, ocupación y horarios.
+            Habitaciones, anexos y estudios en toda Venezuela, con anuncios revisados uno a uno.
           </p>
 
           <form
