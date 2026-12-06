@@ -39,7 +39,7 @@ En vivo: https://www.rumivenezuela.com · Repo: jmuchaty-propia/rumi · Deploy a
 - Las acciones pasan por funciones `public.admin_review_room` / `public.admin_mark_done`, que comprueban `private.is_admin()` (migración 0010).
 
 ## Pendiente
-- Dominio rumivenezuela.com comprado en Vercel (dic 2026; la dirección .vercel.app redirige). Correo en Zoho Mail Lite (servidores EU): buzón josephmuchaty@rumivenezuela.com con alias hola@; MX, SPF, DKIM (selector zmail) y DMARC en los DNS de Vercel. Falta: Resend como SMTP en Supabase: sin esto, la confirmación por correo solo llega a miembros del equipo de Supabase.
+- Dominio rumivenezuela.com comprado en Vercel (dic 2026; la dirección .vercel.app redirige). Correo en Zoho Mail Lite (servidores EU): buzón josephmuchaty@rumivenezuela.com con alias hola@; MX, SPF, DKIM (selector zmail) y DMARC en los DNS de Vercel. Correos de Auth salen por Resend (dominio verificado, región eu-west-1) como SMTP de Supabase: remitente no-reply@rumivenezuela.com, límite 100/h; plantillas de confirmar registro y recuperar contraseña en español. Instagram: @rumi.venezuela.
 - Verificación de la app en Google (para que no muestre el dominio de Supabase).
 - Aviso al anunciante cuando recibe una postulación: en la web ya sale un contador rojo en la barra. El correo (migración 0009 + Edge Function `supabase/functions/notify-application`) está escrito pero apagado: falta desplegar la función, poner `NOTIFY_SECRET`/`RESEND_API_KEY`/`MAIL_FROM` y los dos secretos en Vault (ver comentarios de ambos archivos). Depende del dominio.
 - Fotos reales en los anuncios de ejemplo.
